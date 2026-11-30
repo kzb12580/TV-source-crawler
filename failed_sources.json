@@ -32,12 +32,12 @@
     "reason": "HTTP 403/5570"
   },
   {
-    "name": "TV-卧龙资源",
-    "api": "https://wolongzyw.com/api.php/provide/vod",
-    "detail": "https://wolongzyw.com",
+    "name": "TV-黑木耳",
+    "api": "https://json.heimuer.xyz/api.php/provide/vod",
+    "detail": "https://json.heimuer.xyz",
     "is_adult": false,
     "status": "failed",
-    "reason": "HTTP 200/6990"
+    "reason": "HTTP 200/3037"
   },
   {
     "name": "TV-黑木耳点播",
@@ -48,36 +48,12 @@
     "reason": "HTTP 200/3037"
   },
   {
-    "name": "TV-黑木耳",
-    "api": "https://json.heimuer.xyz/api.php/provide/vod",
-    "detail": "https://json.heimuer.xyz",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "HTTP 200/3037"
-  },
-  {
-    "name": "TV-卧龙点播",
-    "api": "https://collect.wolongzyw.com/api.php/provide/vod",
-    "detail": "https://collect.wolongzyw.com",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "HTTP 200/6990"
-  },
-  {
     "name": "TV-旺旺短剧",
     "api": "https://wwzy.tv/api.php/provide/vod",
     "detail": "https://wwzy.tv",
     "is_adult": false,
     "status": "failed",
     "reason": "api-text"
-  },
-  {
-    "name": "TV-豆瓣资源",
-    "api": "https://dbzy.tv/api.php/provide/vod",
-    "detail": "https://dbzy.tv",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "ConnectionError"
   },
   {
     "name": "TV-旺旺资源",
@@ -88,9 +64,33 @@
     "reason": "api-text"
   },
   {
+    "name": "AV-百万资源",
+    "api": "https://api.bwzyz.com/api.php/provide/vod",
+    "detail": "https://api.bwzyz.com",
+    "is_adult": true,
+    "status": "failed",
+    "reason": "ConnectionError"
+  },
+  {
     "name": "AV-色南国",
     "api": "https://api.sexnguon.com/api.php/provide/vod",
     "detail": "https://api.sexnguon.com",
+    "is_adult": true,
+    "status": "failed",
+    "reason": "ConnectionError"
+  },
+  {
+    "name": "TV-豆瓣资源",
+    "api": "https://dbzy.tv/api.php/provide/vod",
+    "detail": "https://dbzy.tv",
+    "is_adult": false,
+    "status": "failed",
+    "reason": "ConnectionError"
+  },
+  {
+    "name": "AV-快播资源",
+    "api": "https://gayapi.com/api.php/provide/vod",
+    "detail": "https://gayapi.com",
     "is_adult": true,
     "status": "failed",
     "reason": "ConnectionError"
@@ -104,28 +104,12 @@
     "reason": "SSLError"
   },
   {
-    "name": "TV-魔爪资源",
-    "api": "https://mozhuazy.com/api.php/provide/vod",
-    "detail": "https://mozhuazy.com",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "HTTP 200/6990"
-  },
-  {
-    "name": "AV-快播资源",
-    "api": "https://gayapi.com/api.php/provide/vod",
-    "detail": "https://gayapi.com",
-    "is_adult": true,
-    "status": "failed",
-    "reason": "ConnectionError"
-  },
-  {
     "name": "AV-色猫资源",
     "api": "https://api.maozyapi.com/inc/apijson_vod.php",
     "detail": "https://api.maozyapi.com",
     "is_adult": true,
     "status": "failed",
-    "reason": "HTTP 523/7195"
+    "reason": "HTTP 523/7194"
   },
   {
     "name": "TV-蜂巢片库",
@@ -136,32 +120,32 @@
     "reason": "ConnectionError"
   },
   {
-    "name": "AV-黄色资源",
-    "api": "https://hsckzy888.com/api.php/provide/vod",
-    "detail": "https://hsckzy888.com",
-    "is_adult": true,
-    "status": "failed",
-    "reason": "HTTP 523/7181"
-  },
-  {
-    "name": "TV-淘片资源",
-    "api": "https://taopianapi.com/cjapi/sda/vod",
-    "detail": "",
+    "name": "TV-卧龙资源",
+    "api": "https://wolongzyw.com/api.php/provide/vod",
+    "detail": "https://wolongzyw.com",
     "is_adult": false,
     "status": "failed",
-    "reason": "HTTP 404/18"
+    "reason": "HTTP 200/6989"
   },
   {
-    "name": "TV-七七影视",
-    "api": "https://www.qiqidys.com/api.php/provide/vod",
+    "name": "TV-饭团影视",
+    "api": "https://www.fantuan.tv/api.php/provide/vod",
     "detail": "",
     "is_adult": false,
     "status": "failed",
     "reason": "ConnectionError"
   },
   {
-    "name": "TV-饭团影视",
-    "api": "https://www.fantuan.tv/api.php/provide/vod",
+    "name": "TV-卧龙点播",
+    "api": "https://collect.wolongzyw.com/api.php/provide/vod",
+    "detail": "https://collect.wolongzyw.com",
+    "is_adult": false,
+    "status": "failed",
+    "reason": "HTTP 200/6990"
+  },
+  {
+    "name": "TV-七七影视",
+    "api": "https://www.qiqidys.com/api.php/provide/vod",
     "detail": "",
     "is_adult": false,
     "status": "failed",
@@ -176,14 +160,6 @@
     "reason": "ConnectionError"
   },
   {
-    "name": "🎬豆瓣资源",
-    "api": "https://caiji.dbzy5.com/api.php/provide/vod",
-    "detail": "https://dbzy.tv",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "ConnectionError"
-  },
-  {
     "name": "TV-快车资源",
     "api": "https://caiji.kuaichezy.org/api.php/provide",
     "detail": "",
@@ -192,33 +168,41 @@
     "reason": "HTTP 200/0"
   },
   {
-    "name": "🎬金蝉影视",
-    "api": "https://zy.jinchancaiji.com/api.php/provide/vod",
-    "detail": "https://zy.jinchancaiji.com",
+    "name": "🎬豆瓣资源",
+    "api": "https://caiji.dbzy5.com/api.php/provide/vod",
+    "detail": "https://dbzy.tv",
     "is_adult": false,
     "status": "failed",
     "reason": "ConnectionError"
   },
   {
-    "name": "🔞优优资源",
-    "api": "https://www.yyzywcj.com/api.php/provide/vod",
-    "detail": "https://www.yyzywcj.com",
-    "is_adult": true,
+    "name": "TV-魔爪资源",
+    "api": "https://mozhuazy.com/api.php/provide/vod",
+    "detail": "https://mozhuazy.com",
+    "is_adult": false,
     "status": "failed",
-    "reason": "SSLError"
+    "reason": "HTTP 200/6990"
   },
   {
-    "name": "🔞91-精品-",
-    "api": "https://91jpzyw.com/api.php/provide/vod",
-    "detail": "https://91jpzyw.com",
-    "is_adult": true,
+    "name": "TV-淘片资源",
+    "api": "https://taopianapi.com/cjapi/sda/vod",
+    "detail": "",
+    "is_adult": false,
     "status": "failed",
-    "reason": "HTTP 200/3037"
+    "reason": "HTTP 404/18"
   },
   {
-    "name": "🎬如意资源",
-    "api": "https://pz.168188.dpdns.org/?url=https://cj.rycjapi.com/api.php/provide/vod",
-    "detail": "https://www.ryzyw.com",
+    "name": "🎬艾旦影视",
+    "api": "https://pz.168188.dpdns.org/?url=https://lovedan.net/api.php/provide/vod",
+    "detail": "https://lovedan.net",
+    "is_adult": false,
+    "status": "failed",
+    "reason": "ConnectionError"
+  },
+  {
+    "name": "🎬金蝉影视",
+    "api": "https://zy.jinchancaiji.com/api.php/provide/vod",
+    "detail": "https://zy.jinchancaiji.com",
     "is_adult": false,
     "status": "failed",
     "reason": "ConnectionError"
@@ -232,9 +216,9 @@
     "reason": "ConnectionError"
   },
   {
-    "name": "🎬艾旦影视",
-    "api": "https://pz.168188.dpdns.org/?url=https://lovedan.net/api.php/provide/vod",
-    "detail": "https://lovedan.net",
+    "name": "🎬如意资源",
+    "api": "https://pz.168188.dpdns.org/?url=https://cj.rycjapi.com/api.php/provide/vod",
+    "detail": "https://www.ryzyw.com",
     "is_adult": false,
     "status": "failed",
     "reason": "ConnectionError"
@@ -256,14 +240,6 @@
     "reason": "ConnectionError"
   },
   {
-    "name": "🔞黄色仓库",
-    "api": "https://hsckzy.xyz/api.php/provide/vod",
-    "detail": "https://hsckzy.xyz",
-    "is_adult": true,
-    "status": "failed",
-    "reason": "HTTP 523/7163"
-  },
-  {
     "name": "🔞辣椒资源",
     "api": "https://pz.168188.dpdns.org/?url=https://apilj.com/api.php/provide/vod",
     "detail": "https://apilj.com",
@@ -280,6 +256,14 @@
     "reason": "ConnectionError"
   },
   {
+    "name": "🔞91-精品-",
+    "api": "https://91jpzyw.com/api.php/provide/vod",
+    "detail": "https://91jpzyw.com",
+    "is_adult": true,
+    "status": "failed",
+    "reason": "HTTP 200/3037"
+  },
+  {
     "name": "🎬山海资源",
     "api": "https://zy.sh0o.cn/api.php/provide/vod",
     "detail": "https://zy.sh0o.cn",
@@ -288,24 +272,24 @@
     "reason": "ConnectionError"
   },
   {
-    "name": "AV-老鸭资源",
-    "api": "https://api.apilyzy.com/api.php/provide/vod",
-    "detail": "",
+    "name": "🔞丝袜资源",
+    "api": "https://siwazyw.tv/api.php/provide/vod",
+    "detail": "https://siwazyw.tv",
     "is_adult": true,
     "status": "failed",
     "reason": "ConnectionError"
   },
   {
-    "name": "🔵飞刀",
-    "api": "http://www.feidaozy.com/api.php/provide/vod",
-    "detail": "",
-    "is_adult": false,
+    "name": "🔞优优资源",
+    "api": "https://www.yyzywcj.com/api.php/provide/vod",
+    "detail": "https://www.yyzywcj.com",
+    "is_adult": true,
     "status": "failed",
-    "reason": "ConnectionError"
+    "reason": "SSLError"
   },
   {
-    "name": "🔵乐视",
-    "api": "https://leshiapi.com/api.php/provide/vod",
+    "name": "🔵飞刀",
+    "api": "http://www.feidaozy.com/api.php/provide/vod",
     "detail": "",
     "is_adult": false,
     "status": "failed",
@@ -320,6 +304,14 @@
     "reason": "ConnectionError"
   },
   {
+    "name": "🔵乐视",
+    "api": "https://leshiapi.com/api.php/provide/vod",
+    "detail": "",
+    "is_adult": false,
+    "status": "failed",
+    "reason": "ConnectionError"
+  },
+  {
     "name": "🔵小黄人",
     "api": "https://iqyi.xiaohuangrentv.com/api.php/provide/vod",
     "detail": "",
@@ -328,52 +320,12 @@
     "reason": "ConnectionError"
   },
   {
-    "name": "🔵影图",
-    "api": "https://cj.vodimg.top/api.php/provide/vod",
-    "detail": "",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "HTTP 403/25"
-  },
-  {
-    "name": "🔵小猫咪",
-    "api": "http://zy.xiaomaomi.cc/api.php/provide/vod",
-    "detail": "",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "HTTP 404/146"
-  },
-  {
     "name": "🔵飞速",
     "api": "https://www.feisuzyapi.com/api.php/provide/vod",
     "detail": "",
     "is_adult": false,
     "status": "failed",
     "reason": "ConnectionError"
-  },
-  {
-    "name": "🔵快车",
-    "api": "https://caiji.kczyapi.com/api.php/provide/vod/from/kcm3u8",
-    "detail": "",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "SSLError"
-  },
-  {
-    "name": "🔞丝袜资源",
-    "api": "https://siwazyw.tv/api.php/provide/vod",
-    "detail": "https://siwazyw.tv",
-    "is_adult": true,
-    "status": "failed",
-    "reason": "ConnectionError"
-  },
-  {
-    "name": "🔵华为吧",
-    "api": "https://cjhwba.com/api.php/provide/vod",
-    "detail": "",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "HTTP 200/4613"
   },
   {
     "name": "🔵飞速资源2",
@@ -392,18 +344,18 @@
     "reason": "ConnectionError"
   },
   {
-    "name": "🔵天空资源",
-    "api": "https://api.tiankongapi.com/api.php/provide/vod",
+    "name": "🔵小猫咪",
+    "api": "http://zy.xiaomaomi.cc/api.php/provide/vod",
     "detail": "",
     "is_adult": false,
     "status": "failed",
-    "reason": "HTTP 200/3037"
+    "reason": "HTTP 404/146"
   },
   {
-    "name": "AV-百万资源",
-    "api": "https://api.bwzyz.com/api.php/provide/vod",
-    "detail": "https://api.bwzyz.com",
-    "is_adult": true,
+    "name": "🔵八戒资源(php)",
+    "api": "http://cj.bajiecaiji.com/inc/apijson_vod.php",
+    "detail": "",
+    "is_adult": false,
     "status": "failed",
     "reason": "ConnectionError"
   },
@@ -424,60 +376,20 @@
     "reason": "HTTP 200/3037"
   },
   {
-    "name": "🔵八戒资源(php)",
-    "api": "http://cj.bajiecaiji.com/inc/apijson_vod.php",
+    "name": "🔵天空资源",
+    "api": "https://api.tiankongapi.com/api.php/provide/vod",
     "detail": "",
     "is_adult": false,
     "status": "failed",
-    "reason": "ConnectionError"
+    "reason": "HTTP 200/3037"
   },
   {
-    "name": "🔵宝片",
-    "api": "https://zpsps.com/api.php/provide/vod",
-    "detail": "",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "HTTP 200/4612"
-  },
-  {
-    "name": "🔵快车资源",
-    "api": "https://caiji.kczyapi.com/api.php/provide/vod",
+    "name": "🔵快车",
+    "api": "https://caiji.kczyapi.com/api.php/provide/vod/from/kcm3u8",
     "detail": "",
     "is_adult": false,
     "status": "failed",
     "reason": "SSLError"
-  },
-  {
-    "name": "🔵雨哥哥影视",
-    "api": "http://cj.baozi66.top:66/api.php/provide/vod",
-    "detail": "",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "ConnectionError"
-  },
-  {
-    "name": "🔵天翼资源",
-    "api": "https://www.911ysw.top/tianyi.php/provide/vod",
-    "detail": "",
-    "is_adult": true,
-    "status": "failed",
-    "reason": "HTTP 200/3037"
-  },
-  {
-    "name": "🔵天翼资源(json)",
-    "api": "https://www.911ysw.top/tianyi.php/provide/vod/at/json",
-    "detail": "",
-    "is_adult": true,
-    "status": "failed",
-    "reason": "HTTP 200/3037"
-  },
-  {
-    "name": "🔵奇虎资源",
-    "api": "https://caiji.qhzyapi.com/api.php/provide/vod",
-    "detail": "",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "ConnectionError"
   },
   {
     "name": "🔵神马资源",
@@ -488,12 +400,60 @@
     "reason": "HTTP 200/0"
   },
   {
-    "name": "🔵私密影院",
-    "api": "https://simiyy.com/api.php/provide/vod",
+    "name": "🔵天翼资源(json)",
+    "api": "https://www.911ysw.top/tianyi.php/provide/vod/at/json",
+    "detail": "",
+    "is_adult": true,
+    "status": "failed",
+    "reason": "HTTP 200/3037"
+  },
+  {
+    "name": "🔵快车资源",
+    "api": "https://caiji.kczyapi.com/api.php/provide/vod",
+    "detail": "",
+    "is_adult": false,
+    "status": "failed",
+    "reason": "SSLError"
+  },
+  {
+    "name": "🔵天翼资源",
+    "api": "https://www.911ysw.top/tianyi.php/provide/vod",
+    "detail": "",
+    "is_adult": true,
+    "status": "failed",
+    "reason": "HTTP 200/3037"
+  },
+  {
+    "name": "🔵影图",
+    "api": "https://cj.vodimg.top/api.php/provide/vod",
+    "detail": "",
+    "is_adult": false,
+    "status": "failed",
+    "reason": "HTTP 526/111831"
+  },
+  {
+    "name": "🔵雨哥哥影视",
+    "api": "http://cj.baozi66.top:66/api.php/provide/vod",
     "detail": "",
     "is_adult": false,
     "status": "failed",
     "reason": "ConnectionError"
+  },
+  {
+    "name": "🔵奇虎资源",
+    "api": "https://caiji.qhzyapi.com/api.php/provide/vod",
+    "detail": "",
+    "is_adult": false,
+    "status": "failed",
+    "reason": "ConnectionError"
+  },
+  {
+    "name": "🔵华为吧",
+    "api": "https://cjhwba.com/api.php/provide/vod",
+    "detail": "",
+    "is_adult": false,
+    "status": "failed",
+    "reason": "HTTP 200/4612"
   },
   {
     "name": "爱短剧.cc",
@@ -520,32 +480,8 @@
     "reason": "SSLError"
   },
   {
-    "name": "AV-草榴资源",
-    "api": "https://www.caoliuzyw.com/api.php/prodao/vod",
-    "detail": "",
-    "is_adult": true,
-    "status": "failed",
-    "reason": "ConnectionError"
-  },
-  {
-    "name": "AV-探探资源",
-    "api": "https://apittzy.com/api.php/provide/vod",
-    "detail": "",
-    "is_adult": true,
-    "status": "failed",
-    "reason": "ConnectionError"
-  },
-  {
-    "name": "发现源-api.bwzym3u8.com",
-    "api": "https://api.bwzym3u8.com/api.php/provide/vod",
-    "detail": "https://api.bwzym3u8.com",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "ConnectionError"
-  },
-  {
-    "name": "AV-易看资源",
-    "api": "https://api.yikanapi.com/api.php/provide/vod",
+    "name": "AV-老鸭资源",
+    "api": "https://api.apilyzy.com/api.php/provide/vod",
     "detail": "",
     "is_adult": true,
     "status": "failed",
@@ -558,6 +494,38 @@
     "is_adult": false,
     "status": "failed",
     "reason": "HTTP 404/150"
+  },
+  {
+    "name": "🔵宝片",
+    "api": "https://zpsps.com/api.php/provide/vod",
+    "detail": "",
+    "is_adult": false,
+    "status": "failed",
+    "reason": "HTTP 200/4611"
+  },
+  {
+    "name": "🔵私密影院",
+    "api": "https://simiyy.com/api.php/provide/vod",
+    "detail": "",
+    "is_adult": false,
+    "status": "failed",
+    "reason": "ConnectionError"
+  },
+  {
+    "name": "AV-草榴资源",
+    "api": "https://www.caoliuzyw.com/api.php/prodao/vod",
+    "detail": "",
+    "is_adult": true,
+    "status": "failed",
+    "reason": "ConnectionError"
+  },
+  {
+    "name": "发现源-api.bwzym3u8.com",
+    "api": "https://api.bwzym3u8.com/api.php/provide/vod",
+    "detail": "https://api.bwzym3u8.com",
+    "is_adult": false,
+    "status": "failed",
+    "reason": "ConnectionError"
   },
   {
     "name": "🔵快看资源",
@@ -573,7 +541,15 @@
     "detail": "https://hsckzy.vip",
     "is_adult": false,
     "status": "failed",
-    "reason": "HTTP 523/7163"
+    "reason": "HTTP 523/7162"
+  },
+  {
+    "name": "AV-易看资源",
+    "api": "https://api.yikanapi.com/api.php/provide/vod",
+    "detail": "",
+    "is_adult": true,
+    "status": "failed",
+    "reason": "ConnectionError"
   },
   {
     "name": "🔵耀协资源",
@@ -592,12 +568,12 @@
     "reason": "HTTP 502/154"
   },
   {
-    "name": "TV-非凡资源",
-    "api": "https://cj.ffzyapi.com/api.php/provide/vod",
-    "detail": "https://cj.ffzyapi.com",
-    "is_adult": false,
+    "name": "AV-黄瓜资源",
+    "api": "https://www.zy018.com/api.php/provide/vod",
+    "detail": "",
+    "is_adult": true,
     "status": "failed",
-    "reason": "SSLError"
+    "reason": "HTTP 404/138"
   },
   {
     "name": "辣椒资源黄黄",
@@ -608,25 +584,17 @@
     "reason": "HTTP 200/0"
   },
   {
-    "name": "🔵四九资源",
-    "api": "https://49zyw.com/api.php/provide/vod",
-    "detail": "",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "ConnectionError"
-  },
-  {
-    "name": "AV-黄瓜资源",
-    "api": "https://www.zy018.com/api.php/provide/vod",
+    "name": "AV-探探资源",
+    "api": "https://apittzy.com/api.php/provide/vod",
     "detail": "",
     "is_adult": true,
     "status": "failed",
-    "reason": "HTTP 404/138"
+    "reason": "HTTP 200/6990"
   },
   {
-    "name": "🎬优质资源",
-    "api": "https://api.yzzy-api.com/inc/apijson.php",
-    "detail": "https://1080zyk4.com",
+    "name": "🔵四九资源",
+    "api": "https://49zyw.com/api.php/provide/vod",
+    "detail": "",
     "is_adult": false,
     "status": "failed",
     "reason": "ConnectionError"
@@ -637,7 +605,7 @@
     "detail": "",
     "is_adult": false,
     "status": "failed",
-    "reason": "HTTP 523/7177"
+    "reason": "HTTP 523/7176"
   },
   {
     "name": "🔵39影视(json)",
@@ -645,39 +613,15 @@
     "detail": "",
     "is_adult": false,
     "status": "failed",
-    "reason": "HTTP 523/7177"
+    "reason": "HTTP 523/7176"
   },
   {
-    "name": "🔵优质资源库",
-    "api": "https://api.1080zyku.com/inc/api.php/provide/vod",
+    "name": "TV-华为吧资源",
+    "api": "https://huawei8.live/api.php/provide/vod",
     "detail": "",
     "is_adult": false,
     "status": "failed",
-    "reason": "ConnectionError"
-  },
-  {
-    "name": "TV-wujinapi无尽",
-    "api": "https://api.wujinapi.cc/api.php/provide/vod",
-    "detail": "",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "ReadTimeout"
-  },
-  {
-    "name": "TV-无尽资源",
-    "api": "https://api.wujinapi.net/api.php/provide/vod",
-    "detail": "",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "ReadTimeout"
-  },
-  {
-    "name": "TV-无尽资源",
-    "api": "https://api.wujinapi.com/api.php/provide/vod",
-    "detail": "https://wujinzy.com",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "ReadTimeout"
+    "reason": "ConnectTimeout"
   },
   {
     "name": "TV-金马资源网",
@@ -688,8 +632,8 @@
     "reason": "ReadTimeout"
   },
   {
-    "name": "TV-华为吧资源",
-    "api": "https://huawei8.live/api.php/provide/vod",
+    "name": "🔵华为吧",
+    "api": "https://hw8.live/api.php/provide/vod",
     "detail": "",
     "is_adult": false,
     "status": "failed",
@@ -702,13 +646,5 @@
     "is_adult": false,
     "status": "failed",
     "reason": "ConnectionError"
-  },
-  {
-    "name": "🔵华为吧",
-    "api": "https://hw8.live/api.php/provide/vod",
-    "detail": "",
-    "is_adult": false,
-    "status": "failed",
-    "reason": "ConnectTimeout"
   }
 ]

@@ -163,6 +163,13 @@
       "is_adult": true,
       "status": "available"
     },
+    "hsckzy888_com": {
+      "name": "AV-黄色资源",
+      "api": "https://hsckzy888.com/api.php/provide/vod",
+      "detail": "https://hsckzy888.com",
+      "is_adult": true,
+      "status": "available"
+    },
     "ckzy_me": {
       "name": "TV-CK资源",
       "api": "https://ckzy.me/api.php/provide/vod",
@@ -300,6 +307,13 @@
       "status": "available",
       "m3u8_tested": true
     },
+    "hsckzy_xyz": {
+      "name": "🔞黄色仓库",
+      "api": "https://hsckzy.xyz/api.php/provide/vod",
+      "detail": "https://hsckzy.xyz",
+      "is_adult": true,
+      "status": "available"
+    },
     "heiliaozyapi_com": {
       "name": "🔞黑料资源",
       "api": "https://www.heiliaozyapi.com/api.php/provide/vod",
@@ -309,11 +323,11 @@
       "m3u8_tested": true
     }
   },
-  "update_date": "2026-11-23T10:09:16.848591",
-  "total_sources": 40,
-  "total_available": 95,
+  "update_date": "2026-11-30T10:55:32.483165",
+  "total_sources": 42,
+  "total_available": 103,
   "total_maybe": 0,
-  "total_included": 40,
-  "total_adult": 40,
+  "total_included": 42,
+  "total_adult": 42,
   "total_normal": 0
 }

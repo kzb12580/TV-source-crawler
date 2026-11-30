@@ -50,6 +50,14 @@
       "status": "available",
       "m3u8_tested": true
     },
+    "api_wujinapi_cc": {
+      "name": "TV-wujinapi无尽",
+      "api": "https://api.wujinapi.cc/api.php/provide/vod",
+      "detail": "",
+      "is_adult": false,
+      "status": "available",
+      "m3u8_tested": true
+    },
     "cj_yayazy_net": {
       "name": "TV-丫丫点播",
       "api": "https://cj.yayazy.net/api.php/provide/vod",
@@ -103,10 +111,26 @@
       "status": "available",
       "m3u8_tested": true
     },
+    "api_wujinapi_com": {
+      "name": "TV-无尽资源",
+      "api": "https://api.wujinapi.com/api.php/provide/vod",
+      "detail": "https://wujinzy.com",
+      "is_adult": false,
+      "status": "available",
+      "m3u8_tested": true
+    },
     "api_wujinapi_me": {
       "name": "TV-无尽资源",
       "api": "https://api.wujinapi.me/api.php/provide/vod",
       "detail": "https://wujinzy.com",
+      "is_adult": false,
+      "status": "available",
+      "m3u8_tested": true
+    },
+    "api_wujinapi_net": {
+      "name": "TV-无尽资源",
+      "api": "https://api.wujinapi.net/api.php/provide/vod",
+      "detail": "",
       "is_adult": false,
       "status": "available",
       "m3u8_tested": true
@@ -270,6 +294,13 @@
       "is_adult": false,
       "status": "available"
     },
+    "cj_ffzyapi_com": {
+      "name": "TV-非凡资源",
+      "api": "https://cj.ffzyapi.com/api.php/provide/vod",
+      "detail": "https://cj.ffzyapi.com",
+      "is_adult": false,
+      "status": "available"
+    },
     "caiji_moduapi_cc": {
       "name": "TV-魔都动漫",
       "api": "https://caiji.moduapi.cc/api.php/provide/vod",
@@ -332,6 +363,14 @@
       "status": "available",
       "m3u8_tested": true
     },
+    "api_yzzy_api_com_2": {
+      "name": "🎬优质资源",
+      "api": "https://api.yzzy-api.com/inc/apijson.php",
+      "detail": "https://1080zyk4.com",
+      "is_adult": false,
+      "status": "available",
+      "m3u8_tested": true
+    },
     "caiji_kuaichezy_org": {
       "name": "🎬快车资源",
       "api": "https://caiji.kuaichezy.org/api.php/provide/vod",
@@ -361,6 +400,13 @@
       "is_adult": false,
       "status": "available",
       "m3u8_tested": true
+    },
+    "api_1080zyku_com_3": {
+      "name": "🔵优质资源库",
+      "api": "https://api.1080zyku.com/inc/api.php/provide/vod",
+      "detail": "",
+      "is_adult": false,
+      "status": "available"
     },
     "api_guangsuapi_com_2": {
       "name": "🔵光速资源(gsm3u8)",
@@ -584,6 +630,13 @@
       "is_adult": true,
       "status": "available"
     },
+    "hsckzy888_com": {
+      "name": "AV-黄色资源",
+      "api": "https://hsckzy888.com/api.php/provide/vod",
+      "detail": "https://hsckzy888.com",
+      "is_adult": true,
+      "status": "available"
+    },
     "ckzy_me": {
       "name": "TV-CK资源",
       "api": "https://ckzy.me/api.php/provide/vod",
@@ -721,6 +774,13 @@
       "status": "available",
       "m3u8_tested": true
     },
+    "hsckzy_xyz": {
+      "name": "🔞黄色仓库",
+      "api": "https://hsckzy.xyz/api.php/provide/vod",
+      "detail": "https://hsckzy.xyz",
+      "is_adult": true,
+      "status": "available"
+    },
     "heiliaozyapi_com": {
       "name": "🔞黑料资源",
       "api": "https://www.heiliaozyapi.com/api.php/provide/vod",
@@ -730,14 +790,14 @@
       "m3u8_tested": true
     }
   },
-  "update_date": "2026-11-23T10:09:16.848591",
-  "total_sources": 95,
-  "total_available": 95,
+  "update_date": "2026-11-30T10:55:32.483165",
+  "total_sources": 103,
+  "total_available": 103,
   "total_maybe": 0,
-  "total_included": 95,
-  "total_adult": 40,
-  "total_normal": 55,
-  "m3u8_total": 62,
-  "m3u8_normal": 36,
+  "total_included": 103,
+  "total_adult": 42,
+  "total_normal": 61,
+  "m3u8_total": 66,
+  "m3u8_normal": 40,
   "m3u8_adult": 26
 }
