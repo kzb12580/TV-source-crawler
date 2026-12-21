@@ -26,14 +26,6 @@
       "status": "available",
       "m3u8_tested": true
     },
-    "api_souavzy_vip": {
-      "name": "AV-souav资源",
-      "api": "https://api.souavzy.vip/api.php/provide/vod",
-      "detail": "https://api.souavzy.vip",
-      "is_adult": true,
-      "status": "available",
-      "m3u8_tested": true
-    },
     "lbapi9_com": {
       "name": "AV-乐播资源",
       "api": "https://lbapi9.com/api.php/provide/vod",
@@ -91,14 +83,6 @@
       "name": "AV-玉兔资源",
       "api": "https://apiyutu.com/api.php/provide/vod",
       "detail": "https://apiyutu.com",
-      "is_adult": true,
-      "status": "available",
-      "m3u8_tested": true
-    },
-    "fhapi9_com": {
-      "name": "AV-番号资源",
-      "api": "https://fhapi9.com/api.php/provide/vod",
-      "detail": "http://fhapi9.com",
       "is_adult": true,
       "status": "available",
       "m3u8_tested": true
@@ -315,11 +299,11 @@
       "m3u8_tested": true
     }
   },
-  "update_date": "2026-12-14T16:44:00.594632",
-  "total_sources": 41,
-  "total_available": 103,
+  "update_date": "2026-12-21T08:18:01.736141",
+  "total_sources": 39,
+  "total_available": 100,
   "total_maybe": 0,
-  "total_included": 41,
-  "total_adult": 41,
+  "total_included": 39,
+  "total_adult": 39,
   "total_normal": 0
 }

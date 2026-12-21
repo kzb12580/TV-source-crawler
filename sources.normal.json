@@ -329,7 +329,8 @@
       "api": "https://hsckzy.vip/api.php/provide/vod",
       "detail": "https://hsckzy.vip",
       "is_adult": false,
-      "status": "available"
+      "status": "available",
+      "m3u8_tested": true
     },
     "yutuzy10_com": {
       "name": "发现源-yutuzy10.com",
@@ -384,14 +385,6 @@
       "detail": "https://kuaichezy.com",
       "is_adult": false,
       "status": "available"
-    },
-    "api_maoyanapi_top": {
-      "name": "🎬猫眼资源",
-      "api": "https://api.maoyanapi.top/api.php/provide/vod",
-      "detail": "https://www.maoyanzy.com",
-      "is_adult": false,
-      "status": "available",
-      "m3u8_tested": true
     },
     "cj_lzcaiji_com": {
       "name": "🎬量子资源",
@@ -477,11 +470,11 @@
       "status": "available"
     }
   },
-  "update_date": "2026-12-14T16:44:00.594632",
-  "total_sources": 62,
-  "total_available": 103,
+  "update_date": "2026-12-21T08:18:01.736141",
+  "total_sources": 61,
+  "total_available": 100,
   "total_maybe": 0,
-  "total_included": 62,
+  "total_included": 61,
   "total_adult": 0,
-  "total_normal": 62
+  "total_normal": 61
 }
