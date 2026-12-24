@@ -44,7 +44,13 @@ GITHUB_ENABLE_CODE_SEARCH = os.environ.get("GITHUB_ENABLE_CODE_SEARCH", "true").
 }
 # conservative: 只输出实测可用；balanced: 输出可用+疑似可用；loose: 只剔除明显垃圾/示例源
 STRICTNESS = os.environ.get("STRICTNESS", "balanced").lower()
+# 默认要求接口返回有效 JSON 且支持 wd= 搜索（适配 VPSMoonTV / MoonTV / LunaTV）
+REQUIRE_JSON_SEARCH = os.environ.get("REQUIRE_JSON_SEARCH", "true").lower() in {
+    "1", "true", "yes"
+}
 TEST_KEYWORDS = ("热门", "电影")
+SEARCH_TEST_NORMAL_KW = "电影"
+SEARCH_TEST_ADULT_KW = "麻豆"
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -107,6 +113,23 @@ HTML_MARKERS = (
     "just a moment...",
     "cf-browser-verification",
     "enable javascript and cookies to continue",
+)
+
+# 禁用搜索接口常见报错特征（如“暂不支持搜索”、“禁止搜索”、“err not serarch”）
+SEARCH_DISABLED_MARKERS = (
+    "暂不支持搜索",
+    "不支持搜索",
+    "禁止搜索",
+    "搜索已关闭",
+    "关闭搜索",
+    "已禁用搜索",
+    "err not serarch",
+    "not serarch",
+    "not search",
+    "search disabled",
+    "search is disabled",
+    "search forbidden",
+    "search not supported",
 )
 
 _thread_local = threading.local()
@@ -525,10 +548,17 @@ def is_obvious_junk(item: dict[str, Any]) -> bool:
     return False
 
 
-def classify_payload(text: str) -> tuple[str, str]:
+def is_search_disabled_text(text: str) -> bool:
+    lower = (text or "").lstrip("\ufeff").strip()[:500].lower()
+    return any(m in lower for m in SEARCH_DISABLED_MARKERS)
+
+
+def classify_payload(text: str, require_json: bool = False) -> tuple[str, str]:
     cleaned = (text or "").lstrip("\ufeff").strip()
     if not cleaned:
         return "failed", "empty"
+    if is_search_disabled_text(cleaned):
+        return "failed", "search-disabled"
     if len(cleaned) < 20:
         return "failed", "too-short"
 
@@ -536,10 +566,13 @@ def classify_payload(text: str) -> tuple[str, str]:
     if any(x in lower for x in ("404 not found", "502 bad gateway", "access denied")):
         return "failed", "error-page"
 
-    # 先尝试 JSON / XML 结构化解析
+    # 先尝试 JSON 结构化解析
     try:
         data = json.loads(cleaned)
         if isinstance(data, dict):
+            msg = str(data.get("msg") or "")
+            if is_search_disabled_text(msg):
+                return "failed", "search-disabled"
             if any(isinstance(data.get(k), list) and data[k] for k in ("list", "data", "class", "videos")):
                 return "available", "structured-json"
             if any(k in data for k in ("list", "data", "class", "total", "page", "code", "msg")):
@@ -550,14 +583,16 @@ def classify_payload(text: str) -> tuple[str, str]:
     except Exception:
         pass
 
-    # XML / MacCMS 老接口
-    if any(tag in lower for tag in ("<rss", "<list ", "<list>", "<video>", "vod_name", "vod_id")):
-        return "available", "xml-api"
+    # XML / MacCMS 老接口（VPSMoonTV/MoonTV 等仅解析 JSON，严格模式下剔除）
+    if lower.startswith("<?xml") or any(tag in lower for tag in ("<rss", "<list ", "<list>", "<video>", "vod_name", "vod_id")):
+        return ("failed", "xml-not-supported") if require_json else ("available", "xml-api")
 
     # 排除 HTML 伪装页、停放页、CF 盾页（避免正文含 maccms/api.php 被误判为 api-text）
     if any(marker in lower for marker in HTML_MARKERS):
         return "failed", "html-page"
 
+    if require_json:
+        return "failed", "non-json"
     if any(tag in lower for tag in ("provide/vod", "api.php", "maccms", "采集")):
         return "maybe", "api-text"
     if len(cleaned) >= 300:
@@ -565,11 +600,95 @@ def classify_payload(text: str) -> tuple[str, str]:
     return "failed", "unrecognized"
 
 
-def test_api(item: dict[str, Any]) -> tuple[dict[str, Any], str, str, int]:
+def _is_valid_search_json(text: str) -> tuple[bool, bool, str]:
+    """校验 wd= 搜索响应。返回 (是否有效JSON搜索接口, 是否有非空结果列表, 失败原因)。"""
+    cleaned = (text or "").lstrip("\ufeff").strip()
+    if not cleaned:
+        return False, False, "empty"
+    if is_search_disabled_text(cleaned):
+        return False, False, "search-disabled"
+    lower = cleaned[:500].lower()
+    if lower.startswith("<?xml") or any(tag in lower for tag in ("<rss", "<list ", "<list>", "<video>")):
+        return False, False, "xml-not-supported"
+    if any(marker in lower for marker in HTML_MARKERS):
+        return False, False, "html-page"
+    try:
+        data = json.loads(cleaned)
+    except Exception:
+        return False, False, "non-json"
+    if isinstance(data, dict):
+        msg = str(data.get("msg") or "")
+        if is_search_disabled_text(msg):
+            return False, False, "search-disabled"
+        list_val = data.get("list")
+        if list_val is None and isinstance(data.get("data"), list):
+            list_val = data.get("data")
+        if isinstance(list_val, list):
+            return True, len(list_val) > 0, "ok" if list_val else "empty-list"
+        return False, False, "json-no-list"
+    if isinstance(data, list):
+        return True, len(data) > 0, "ok" if data else "empty-list"
+    return False, False, "json-unrecognized"
+
+
+def test_api(item: dict[str, Any]) -> tuple[dict[str, Any], str, str, int, bool]:
+    """测活并返回 (item, status, reason, latency_ms, m3u8_hit_from_probe)。"""
     if is_obvious_junk(item):
-        return item, "failed", "obvious-junk", 0
+        return item, "failed", "obvious-junk", 0, False
 
     api = item["api"]
+    errors = []
+    saw_http_200 = False
+    saw_cloudflare = False
+    latency_ms = 0
+    m3u8_hit = False
+
+    if REQUIRE_JSON_SEARCH:
+        # 第一步直接测真实 wd= 搜索（同时验证 JSON 格式、未禁用搜索、并复用响应测 m3u8）
+        search_kw = SEARCH_TEST_ADULT_KW if item.get("is_adult") else SEARCH_TEST_NORMAL_KW
+        started = time.monotonic()
+        try:
+            resp = request_api(api, {"ac": "videolist", "wd": search_kw})
+            elapsed = int((time.monotonic() - started) * 1000)
+            saw_http_200 = resp.status_code == 200
+            if resp.status_code in {403, 429, 500, 520, 521, 522, 523, 524, 525}:
+                saw_cloudflare = True
+            if resp.status_code == 200:
+                valid_json_search, has_items, reason = _is_valid_search_json(resp.text)
+                if not valid_json_search:
+                    errors.append(reason)
+                    # 搜索明确禁用 / XML / HTML / 非 JSON：直接淘汰（无需再测 pg=1）
+                    return item, "failed", reason, elapsed, False
+                latency_ms = elapsed
+                if has_items:
+                    m3u8_hit = _payload_has_m3u8(resp.text)
+                    return item, "available", "json-search", latency_ms, m3u8_hit
+                # 搜索返回了合法 JSON 但 list 为空：补测 pg=1 确认不是空壳站
+                try:
+                    resp2 = request_api(api, {"ac": "videolist", "pg": "1"})
+                    if resp2.status_code == 200:
+                        status2, reason2 = classify_payload(resp2.text, require_json=True)
+                        if status2 == "available":
+                            m3u8_hit = _payload_has_m3u8(resp2.text)
+                            return item, "available", "json-search+pg1", latency_ms, m3u8_hit
+                        errors.append(reason2)
+                    else:
+                        errors.append(f"pg1-HTTP {resp2.status_code}")
+                except Exception as exc2:
+                    errors.append(f"pg1-{type(exc2).__name__}")
+            else:
+                errors.append(f"HTTP {resp.status_code}/{len(resp.text)}")
+        except Exception as exc:
+            errors.append(type(exc).__name__)
+
+        joined = ";".join(errors[-3:])
+        if STRICTNESS == "loose" and saw_http_200 and "search-disabled" not in joined and "xml-not-supported" not in joined:
+            return item, "maybe", joined or "loose-keep", latency_ms, False
+        if STRICTNESS == "balanced" and (saw_cloudflare or any(e in joined for e in ("ReadTimeout", "ConnectTimeout", "SSLError"))):
+            return item, "maybe", joined or "balanced-keep", latency_ms, False
+        return item, "failed", joined, latency_ms, False
+
+    # 非严格模式（REQUIRE_JSON_SEARCH=false）：保留旧行为兼容 XML 接口
     if STRICTNESS == "conservative":
         attempts = [{"ac": "list"}, {"ac": "videolist", "pg": "1"}]
     else:
@@ -578,11 +697,6 @@ def test_api(item: dict[str, Any]) -> tuple[dict[str, Any], str, str, int]:
             {"ac": "videolist", "pg": "1"},
             {"ac": "videolist", "wd": TEST_KEYWORDS[0]},
         ]
-    errors = []
-    saw_http_200 = False
-    saw_cloudflare = False
-    latency_ms = 0
-
     for idx, params in enumerate(attempts):
         started = time.monotonic()
         try:
@@ -592,17 +706,16 @@ def test_api(item: dict[str, Any]) -> tuple[dict[str, Any], str, str, int]:
             if resp.status_code in {403, 429, 500, 520, 521, 522, 523, 524, 525}:
                 saw_cloudflare = True
             if resp.status_code == 200:
-                status, reason = classify_payload(resp.text)
+                status, reason = classify_payload(resp.text, require_json=False)
                 if status == "available":
                     latency_ms = elapsed
-                    return item, "available", reason, latency_ms
+                    m3u8_hit = _payload_has_m3u8(resp.text)
+                    return item, "available", reason, latency_ms, m3u8_hit
                 errors.append(reason)
-                # 确定是 HTML 伪装页/停放页时直接淘汰，不再浪费第 2 次请求
-                if reason == "html-page":
+                if reason in {"html-page", "search-disabled"}:
                     break
                 continue
             errors.append(f"HTTP {resp.status_code}/{len(resp.text)}")
-            # 保守模式下，首次遇到明确断连/404/403 直接跳过，保持高速
             if STRICTNESS == "conservative" and idx == 0 and resp.status_code in {403, 404, 410, 429, 502, 521, 522, 523, 526}:
                 break
         except Exception as exc:
@@ -616,11 +729,11 @@ def test_api(item: dict[str, Any]) -> tuple[dict[str, Any], str, str, int]:
     joined = ";".join(errors[-3:])
     if STRICTNESS == "loose" and not is_obvious_junk(item):
         if saw_http_200 or not any(e in joined for e in ("InvalidURL", "MissingSchema")):
-            return item, "maybe", joined or "loose-keep", latency_ms
+            return item, "maybe", joined or "loose-keep", latency_ms, False
     if STRICTNESS == "balanced":
         if saw_http_200 or saw_cloudflare or any(e in joined for e in ("ReadTimeout", "ConnectTimeout", "SSLError")):
-            return item, "maybe", joined or "balanced-keep", latency_ms
-    return item, "failed", joined, latency_ms
+            return item, "maybe", joined or "balanced-keep", latency_ms, False
+    return item, "failed", joined, latency_ms, False
 
 
 def _payload_has_m3u8(text: str) -> bool:
@@ -718,10 +831,12 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
         futures = {ex.submit(test_api, s): s for s in all_sources}
         for f in as_completed(futures):
-            item, status, reason, latency_ms = f.result()
+            item, status, reason, latency_ms, m3u8_hit = f.result()
             item = dict(item)
             item["status"] = status
             item["reason"] = reason
+            if m3u8_hit:
+                item["m3u8_tested"] = True
             if latency_ms:
                 item["latency_ms"] = latency_ms
             if status == "available":
@@ -736,26 +851,33 @@ def main() -> None:
 
     included = available + maybe if STRICTNESS in {"balanced", "loose"} else available
 
-    # ========== 步骤5: 测试 m3u8 可用性（在生成最终 key 前完成，便于按质量与速度排序） ==========
-    print("\n🧪 步骤5: 测试 m3u8 可用性（优先 videolist&pg=1）...")
+    # ========== 步骤5: 测试 m3u8 可用性（复用步骤4已命中的结果，避免重复请求） ==========
+    print("\n🧪 步骤5: 测试 m3u8 可用性（优先复用搜索响应，未命中再补测）...")
     normal_included = [x for x in included if not x.get("is_adult")]
     adult_included = [x for x in included if x.get("is_adult")]
 
     def run_m3u8_batch(items: list[dict[str, Any]], keywords: list[str], label: str) -> int:
         passed = 0
-        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-            futures = {ex.submit(test_m3u8, s, keywords): s for s in items}
-            for f in as_completed(futures):
-                s = futures[f]
-                try:
-                    ok = bool(f.result())
-                except Exception:
-                    ok = False
-                s["m3u8_tested"] = ok
-                if ok:
-                    passed += 1
-                    print(f"   ✅ m3u8 [{label}] {s['name']}")
-        print(f"   {label} m3u8 通过: {passed}/{len(items)}")
+        pending = []
+        for s in items:
+            if s.get("m3u8_tested"):
+                passed += 1
+            else:
+                pending.append(s)
+        if pending:
+            with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+                futures = {ex.submit(test_m3u8, s, keywords): s for s in pending}
+                for f in as_completed(futures):
+                    s = futures[f]
+                    try:
+                        ok = bool(f.result())
+                    except Exception:
+                        ok = False
+                    s["m3u8_tested"] = ok
+                    if ok:
+                        passed += 1
+                        print(f"   ✅ m3u8 [{label}] {s['name']}")
+        print(f"   {label} m3u8 通过: {passed}/{len(items)}（其中 {len(items) - len(pending)} 个直接复用步骤4响应）")
         return passed
 
     normal_m3u8_count = run_m3u8_batch(normal_included, M3U8_NORMAL_FALLBACK_KEYWORDS, "普通源")
@@ -880,7 +1002,7 @@ def main() -> None:
         "# 视频源统计\n\n"
         f"- 更新时间: {now}\n"
         f"- 耗时: {elapsed_all:.1f}s\n"
-        f"- 测活模式: {STRICTNESS}\n"
+        f"- 测活模式: {STRICTNESS} (REQUIRE_JSON_SEARCH={REQUIRE_JSON_SEARCH})\n"
         f"- 候选源数: {len(all_sources)}\n"
         f"- 实测可用: {len(available)}\n"
         f"- 疑似可用/慢源: {len(maybe)}\n"

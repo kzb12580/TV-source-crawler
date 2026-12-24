@@ -32,6 +32,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STRICTNESS: conservative
+          REQUIRE_JSON_SEARCH: "true"
         run: python crawler.py
 
       - name: Get stats

@@ -2,13 +2,13 @@
   "cache_time": 9200,
   "strictness": "conservative",
   "api_site": {
-    "bycj_rytvapi_com": {
-      "name": "发现源-bycj.rytvapi.com",
-      "api": "https://bycj.rytvapi.com/api.php/provide/vod",
-      "detail": "https://bycj.rytvapi.com",
+    "caiji_xgzyapi_com": {
+      "name": "TV-西瓜资源",
+      "api": "https://caiji.xgzyapi.com/api.php/provide/vod",
+      "detail": "https://caiji.xgzyapi.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 750,
+      "latency_ms": 797,
       "m3u8_tested": true
     },
     "jinyingzy_tv": {
@@ -17,49 +17,22 @@
       "detail": "",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 765,
+      "latency_ms": 797,
       "m3u8_tested": true
     },
-    "caiji_xgzyapi_com": {
-      "name": "TV-西瓜资源",
-      "api": "https://caiji.xgzyapi.com/api.php/provide/vod",
-      "detail": "https://caiji.xgzyapi.com",
+    "api_yzzy_api_com": {
+      "name": "TV-1080资源",
+      "api": "https://api.yzzy-api.com/inc/api_mac10.php",
+      "detail": "https://api.1080zyku.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 780,
-      "m3u8_tested": true
-    },
-    "yonghu_ffzyapi8_com": {
-      "name": "发现源-yonghu.ffzyapi8.com",
-      "api": "https://yonghu.ffzyapi8.com/api.php/provide/vod",
-      "detail": "https://yonghu.ffzyapi8.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 812,
-      "m3u8_tested": true
-    },
-    "suoniapi_com": {
-      "name": "🔅索尼资源网ᴴ",
-      "api": "https://suoniapi.com/api.php/provide/vod/from/snm3u8",
-      "detail": "https://suoniapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 827,
+      "latency_ms": 875,
       "m3u8_tested": true
     },
     "api_wujinapi_me": {
       "name": "TV-无尽资源",
       "api": "https://api.wujinapi.me/api.php/provide/vod/from/wjm3u8",
       "detail": "https://www.wujinzy.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 859,
-      "m3u8_tested": true
-    },
-    "api_yyzy_tv_vip": {
-      "name": "TV-1080资源",
-      "api": "https://api.yyzy-tv.vip/inc/api_mac10_all.php",
-      "detail": "https://api.1080zyku.com",
       "is_adult": false,
       "status": "available",
       "latency_ms": 875,
@@ -71,34 +44,43 @@
       "detail": "https://api.dyttcj.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 890,
+      "latency_ms": 921,
       "m3u8_tested": true
     },
-    "kuaichezy_com": {
-      "name": "快车资源",
-      "api": "https://kuaichezy.com/api.php/provide/vod",
+    "jszyapi_com": {
+      "name": "⭐极速",
+      "api": "https://jszyapi.com/api.php/provide/vod/from/jsm3u8/at/json",
       "detail": "",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 890,
+      "latency_ms": 967,
       "m3u8_tested": true
     },
-    "ffzy_tv": {
-      "name": "非凡资源2",
-      "api": "https://www.ffzy.tv/api.php/provide/vod",
-      "detail": "http://ffzy.tv",
+    "moduzy_com": {
+      "name": "魔都资源2",
+      "api": "https://moduzy.com/api.php/provide/vod",
+      "detail": "",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 920,
+      "latency_ms": 969,
       "m3u8_tested": true
     },
-    "api_xinlangapi_me": {
-      "name": "发现源-api.xinlangapi.me",
-      "api": "https://api.xinlangapi.me/xinlangapi.php/provide/vod",
-      "detail": "https://api.xinlangapi.me",
+    "api_yyzy_tv_vip": {
+      "name": "TV-1080资源",
+      "api": "https://api.yyzy-tv.vip/inc/apijson.php",
+      "detail": "https://api.yyzy-tv.vip",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 952,
+      "latency_ms": 1000,
+      "m3u8_tested": true
+    },
+    "ffzy1_tv": {
+      "name": "⭐非凡",
+      "api": "https://ffzy1.tv/api.php/provide/vod",
+      "detail": "http://ffzy1.tv",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1015,
       "m3u8_tested": true
     },
     "apibfzy_com": {
@@ -107,52 +89,7 @@
       "detail": "https://apibfzy.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 967,
-      "m3u8_tested": true
-    },
-    "api_yzzy_api_com": {
-      "name": "TV-1080资源",
-      "api": "https://api.yzzy-api.com/inc/api_mac10.php",
-      "detail": "https://api.1080zyku.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 984,
-      "m3u8_tested": true
-    },
-    "lzzyapi_com": {
-      "name": "发现源-lzzyapi.com",
-      "api": "https://lzzyapi.com/api.php/provide/vod",
-      "detail": "https://lzzyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 984,
-      "m3u8_tested": true
-    },
-    "jszyapi_com": {
-      "name": "TV-极速资源",
-      "api": "https://jszyapi.com/api.php/provide/vod",
-      "detail": "https://jszyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1015,
-      "m3u8_tested": true
-    },
-    "api_yyzy_tv_vip_2": {
-      "name": "TV-1080资源",
-      "api": "https://api.yyzy-tv.vip/inc/apijson.php",
-      "detail": "https://api.yyzy-tv.vip",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1031,
-      "m3u8_tested": true
-    },
-    "hongniuzy2_com": {
-      "name": "🔵红牛资源(hnm3u8)",
-      "api": "https://www.hongniuzy2.com/api.php/provide/vod/from/hnm3u8",
-      "detail": "",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1045,
+      "latency_ms": 1077,
       "m3u8_tested": true
     },
     "api_guangsuapi_com": {
@@ -161,70 +98,25 @@
       "detail": "",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1047,
+      "latency_ms": 1077,
       "m3u8_tested": true
     },
-    "api_wujinapi_me_2": {
-      "name": "TV-无尽资源",
-      "api": "https://api.wujinapi.me/api.php/provide/vod",
-      "detail": "https://wujinzy.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1061,
-      "m3u8_tested": true
-    },
-    "hhzyapi_com": {
-      "name": "TV-豪华资源",
-      "api": "https://hhzyapi.com/api.php/provide/vod",
-      "detail": "https://hhzyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1062,
-      "m3u8_tested": true
-    },
-    "s_360zyzz_com": {
-      "name": "⭐360",
-      "api": "https://360zyzz.com/api.php/provide/vod",
-      "detail": "https://360zy.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1062,
-      "m3u8_tested": true
-    },
-    "app_bfzyapi_com": {
-      "name": "🌪️暴风影音",
-      "api": "https://app.bfzyapi.com/api.php/provide/vod",
-      "detail": "https://app.bfzyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1079,
-      "m3u8_tested": true
-    },
-    "api_niuniuzy_me": {
-      "name": "🔅牛牛资源ᴴ",
-      "api": "https://api.niuniuzy.me/api.php/provide/vod/from/nnm3u8",
-      "detail": "https://api.niuniuzy.me",
+    "ffzy5_tv": {
+      "name": "TV-非凡影视",
+      "api": "https://ffzy5.tv/api.php/provide/vod",
+      "detail": "https://ffzy5.tv",
       "is_adult": false,
       "status": "available",
       "latency_ms": 1094,
       "m3u8_tested": true
     },
-    "lzizy1_com": {
-      "name": "🥑┃量子┃资源",
-      "api": "https://lzizy1.com/api.php/provide/vod",
-      "detail": "https://lzizy1.com",
+    "api_yzzy_api_com_2": {
+      "name": "TV-优质资源",
+      "api": "https://api.yzzy-api.com/inc/apijson.php",
+      "detail": "https://1080zyk4.com",
       "is_adult": false,
       "status": "available",
       "latency_ms": 1109,
-      "m3u8_tested": true
-    },
-    "api_okzyw_net": {
-      "name": "TV-OK资源",
-      "api": "https://api.okzyw.net/api.php/provide/vod",
-      "detail": "https://okzyw.cc/index.php/label/help.html",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1125,
       "m3u8_tested": true
     },
     "api_zuidapi_com": {
@@ -236,355 +128,31 @@
       "latency_ms": 1125,
       "m3u8_tested": true
     },
-    "zuidazy_me": {
-      "name": "TV-最大点播",
-      "api": "https://zuidazy.me/api.php/provide/vod",
-      "detail": "https://zuidazy.me",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1155,
-      "m3u8_tested": true
-    },
-    "cj_ffzyapi_com": {
-      "name": "TV-非凡资源",
-      "api": "https://cj.ffzyapi.com/api.php/provide/vod",
-      "detail": "https://cj.ffzyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1157,
-      "m3u8_tested": true
-    },
-    "api_wujinapi_com": {
-      "name": "TV-无尽资源",
-      "api": "https://api.wujinapi.com/api.php/provide/vod",
-      "detail": "https://wujinzy.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1172,
-      "m3u8_tested": true
-    },
-    "moduzy_com": {
-      "name": "魔都资源2",
-      "api": "https://moduzy.com/api.php/provide/vod",
-      "detail": "",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1188,
-      "m3u8_tested": true
-    },
-    "api_wujinapi_cc": {
-      "name": "TV-wujinapi无尽",
-      "api": "https://api.wujinapi.cc/api.php/provide/vod",
-      "detail": "https://api.wujinapi.cc",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1202,
-      "m3u8_tested": true
-    },
-    "caiji_dyttzyapi_com": {
-      "name": "TV-电影天堂资源",
-      "api": "https://caiji.dyttzyapi.com/api.php/provide/vod",
-      "detail": "https://caiji.dyttzyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1203,
-      "m3u8_tested": true
-    },
-    "api_wsyzy_net": {
-      "name": "TV-无水印资源",
-      "api": "https://api.wsyzy.net/api.php/provide/vod",
-      "detail": "https://api.wsyzy.net",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1217,
-      "m3u8_tested": true
-    },
-    "sdzyapi_com": {
-      "name": "🔵闪电资源(sdm3u8)",
-      "api": "https://sdzyapi.com/api.php/provide/vod/from/sdm3u8",
-      "detail": "",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1219,
-      "m3u8_tested": true
-    },
-    "api_yzzy_api_com_2": {
-      "name": "TV-优质资源",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "detail": "https://1080zyk4.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1234,
-      "m3u8_tested": true
-    },
-    "api_xinlangapi_com": {
-      "name": "TV-新浪点播",
-      "api": "https://api.xinlangapi.com/xinlangapi.php/provide/vod",
-      "detail": "https://api.xinlangapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1234,
-      "m3u8_tested": true
-    },
-    "api_1080zyku_com": {
-      "name": "发现源-api.1080zyku.com",
-      "api": "https://api.1080zyku.com/inc/api.php",
-      "detail": "https://api.1080zyku.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1234,
-      "m3u8_tested": true
-    },
-    "api_niuniuzy_me_2": {
-      "name": "TV-牛牛点播",
-      "api": "https://api.niuniuzy.me/api.php/provide/vod",
-      "detail": "https://api.niuniuzy.me",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1250,
-      "m3u8_tested": true
-    },
     "hongniuzy3_com": {
       "name": "TV-红牛资源3",
       "api": "https://www.hongniuzy3.com/api.php/provide/vod",
       "detail": "https://www.hongniuzy3.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1250,
+      "latency_ms": 1157,
       "m3u8_tested": true
     },
-    "api_guangsuapi_com_2": {
-      "name": "TV-光速资源",
-      "api": "https://api.guangsuapi.com/api.php/provide/vod",
-      "detail": "https://api.guangsuapi.com",
+    "app_bfzyapi_com": {
+      "name": "🌪️暴风影音",
+      "api": "https://app.bfzyapi.com/api.php/provide/vod",
+      "detail": "https://app.bfzyapi.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1265,
+      "latency_ms": 1157,
       "m3u8_tested": true
     },
-    "cdn_dzzyapi_com": {
-      "name": "TV-大众资源站",
-      "api": "https://cdn.dzzyapi.com/api.php/provide/vod",
-      "detail": "https://cdn.dzzyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1265,
-      "m3u8_tested": true
-    },
-    "api_1080zyku_com_2": {
-      "name": "🔵优质资源库",
-      "api": "https://api.1080zyku.com/inc/api.php/provide/vod",
-      "detail": "https://1080zyku.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1296,
-      "m3u8_tested": true
-    },
-    "ikunzyapi_com": {
-      "name": "TV-ikun资源",
-      "api": "https://ikunzyapi.com/api.php/provide/vod",
-      "detail": "https://ikunzyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1297,
-      "m3u8_tested": true
-    },
-    "api_ffzyapi_com": {
-      "name": "TV-非凡资源",
-      "api": "https://api.ffzyapi.com/api.php/provide/vod",
-      "detail": "https://cj.ffzyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1297,
-      "m3u8_tested": true
-    },
-    "s_360zy_com": {
-      "name": "🔵360资源1",
-      "api": "https://360zy.com/api.php/seaxml/vod",
-      "detail": "",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1297,
-      "m3u8_tested": true
-    },
-    "jszyapi_com_2": {
-      "name": "⭐极速",
-      "api": "https://jszyapi.com/api.php/provide/vod/from/jsm3u8/at/json",
-      "detail": "",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1312,
-      "m3u8_tested": true
-    },
-    "api_wujinapi_net": {
+    "api_wujinapi_me_2": {
       "name": "TV-无尽资源",
-      "api": "https://api.wujinapi.net/api.php/provide/vod",
-      "detail": "https://api.wujinapi.net",
+      "api": "https://api.wujinapi.me/api.php/provide/vod",
+      "detail": "https://wujinzy.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1313,
-      "m3u8_tested": true
-    },
-    "jyzyapi_com": {
-      "name": "TV-金鹰资源",
-      "api": "https://jyzyapi.com/api.php/provide/vod",
-      "detail": "https://jyzyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1327,
-      "m3u8_tested": true
-    },
-    "api_ukuapi88_com": {
-      "name": "TV-U酷资源88",
-      "api": "https://api.ukuapi88.com/api.php/provide/vod",
-      "detail": "https://api.ukuapi88.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1344,
-      "m3u8_tested": true
-    },
-    "bfzyapi_com": {
-      "name": "TV-暴风资源",
-      "api": "https://bfzyapi.com/api.php/provide/vod",
-      "detail": "https://bfzy.tv",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1359,
-      "m3u8_tested": true
-    },
-    "suoniapi_com_2": {
-      "name": "TV-索尼资源",
-      "api": "https://suoniapi.com/api.php/provide/vod",
-      "detail": "https://suonizy.net",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1359,
-      "m3u8_tested": true
-    },
-    "dy_7772888_xyz": {
-      "name": "TV-tvbox",
-      "api": "https://dy.7772888.xyz/api.php/tvbox",
-      "detail": "https://dy.7772888.xyz",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1375,
-      "m3u8_tested": true
-    },
-    "jinyingzy_com": {
-      "name": "TV-金鹰点播",
-      "api": "https://jinyingzy.com/api.php/provide/vod",
-      "detail": "https://jinyingzy.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1375,
-      "m3u8_tested": true
-    },
-    "sdzyapi_com_2": {
-      "name": "TV-闪电资源",
-      "api": "https://sdzyapi.com/api.php/provide/vod",
-      "detail": "https://sdzyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1375,
-      "m3u8_tested": true
-    },
-    "api_yzzy_api_com_3": {
-      "name": "TV-优质资源库1080zyk6.com高清",
-      "api": "https://api.yzzy-api.com/inc/ldg_api_all.php/provide/vod",
-      "detail": "https://api.yzzy-api.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1390,
-      "m3u8_tested": true
-    },
-    "yonghu_ffzyapi8_com_2": {
-      "name": "🎬无广1线 (非凡)",
-      "api": "https://yonghu.ffzyapi8.com/api.php/provide/vod/from/ffm3u8/at/json",
-      "detail": "https://yonghu.ffzyapi8.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1391,
-      "m3u8_tested": true
-    },
-    "tyyszyapi_com": {
-      "name": "⭐天涯",
-      "api": "https://tyyszyapi.com/api.php/provide/vod",
-      "detail": "https://tyyszyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1405,
-      "m3u8_tested": true
-    },
-    "ikunzyapi_com_2": {
-      "name": "🔵爱坤资源json",
-      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8",
-      "detail": "https://ikunzyapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1406,
-      "m3u8_tested": true
-    },
-    "m3u8_apiyhzy_com": {
-      "name": "TV-樱花资源",
-      "api": "https://m3u8.apiyhzy.com/api.php/provide/vod",
-      "detail": "https://yhzy.cc",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1407,
-      "m3u8_tested": true
-    },
-    "s_360zy_com_2": {
-      "name": "TV-360资源",
-      "api": "https://360zy.com/api.php/provide/vod",
-      "detail": "https://360zy.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1422,
-      "m3u8_tested": true
-    },
-    "taopianapi_com": {
-      "name": "TV-淘片资源",
-      "api": "https://taopianapi.com/cjapi/mc10/vod/json.html",
-      "detail": "https://www.taopianzy.com/help.html",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1422,
-      "m3u8_tested": true
-    },
-    "cj_yayazy_net": {
-      "name": "TV-丫丫点播",
-      "api": "https://cj.yayazy.net/api.php/provide/vod",
-      "detail": "https://cj.yayazy.net",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1437,
-      "m3u8_tested": true
-    },
-    "hongniuzy2_com_2": {
-      "name": "TV-红牛资源",
-      "api": "https://www.hongniuzy2.com/api.php/provide/vod",
-      "detail": "https://www.hongniuzy2.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1467,
-      "m3u8_tested": true
-    },
-    "api_1080zyku_com_3": {
-      "name": "TV-1080资源",
-      "api": "https://api.1080zyku.com/inc/api_mac10.php",
-      "detail": "https://api.1080zyku.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1500,
-      "m3u8_tested": true
-    },
-    "api_apibdzy_com": {
-      "name": "TV-百度云资源",
-      "api": "https://api.apibdzy.com/api.php/provide/vod",
-      "detail": "https://api.apibdzy.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1500,
+      "latency_ms": 1172,
       "m3u8_tested": true
     },
     "mdzyapi_com": {
@@ -593,34 +161,16 @@
       "detail": "https://www.mdzyapi.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1500,
+      "latency_ms": 1172,
       "m3u8_tested": true
     },
-    "tyyszy_com": {
-      "name": "TV-天涯资源",
-      "api": "https://tyyszy.com/api.php/provide/vod",
-      "detail": "https://tyyszy.com",
+    "api_xinlangapi_me": {
+      "name": "发现源-api.xinlangapi.me",
+      "api": "https://api.xinlangapi.me/xinlangapi.php/provide/vod",
+      "detail": "https://api.xinlangapi.me",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1531,
-      "m3u8_tested": true
-    },
-    "lovedan_net": {
-      "name": "TV-艾丹资源",
-      "api": "https://lovedan.net/api.php/provide/vod",
-      "detail": "https://lovedan.net",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1532,
-      "m3u8_tested": true
-    },
-    "huyaapi_com": {
-      "name": "TV-虎牙资源",
-      "api": "https://www.huyaapi.com/api.php/provide/vod",
-      "detail": "https://www.huyaapi.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1593,
+      "latency_ms": 1172,
       "m3u8_tested": true
     },
     "caiji_moduapi_cc": {
@@ -629,25 +179,304 @@
       "detail": "https://caiji.moduapi.cc",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1594,
+      "latency_ms": 1187,
       "m3u8_tested": true
     },
-    "yhzy_cc": {
-      "name": "🔅樱花资源ᴴ",
-      "api": "https://yhzy.cc/api.php/provide/vod",
-      "detail": "https://yhzy.cc",
+    "hhzyapi_com": {
+      "name": "TV-豪华资源",
+      "api": "https://hhzyapi.com/api.php/provide/vod",
+      "detail": "https://hhzyapi.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1640,
+      "latency_ms": 1219,
       "m3u8_tested": true
     },
-    "xsd_sdzyapi_com": {
-      "name": "TV-索尼-闪电资源",
-      "api": "https://xsd.sdzyapi.com/api.php/provide/vod",
-      "detail": "https://shandianzy.com",
+    "lzzyapi_com": {
+      "name": "发现源-lzzyapi.com",
+      "api": "https://lzzyapi.com/api.php/provide/vod",
+      "detail": "https://lzzyapi.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1219,
+      "m3u8_tested": true
+    },
+    "jszyapi_com_2": {
+      "name": "TV-极速资源",
+      "api": "https://jszyapi.com/api.php/provide/vod",
+      "detail": "https://jszyapi.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1250,
+      "m3u8_tested": true
+    },
+    "s_360zy_com": {
+      "name": "🔵360资源1",
+      "api": "https://360zy.com/api.php/seaxml/vod",
+      "detail": "",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1250,
+      "m3u8_tested": true
+    },
+    "api_ffzyapi_com": {
+      "name": "TV-非凡资源",
+      "api": "https://api.ffzyapi.com/api.php/provide/vod",
+      "detail": "https://cj.ffzyapi.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1280,
+      "m3u8_tested": true
+    },
+    "api_yyzy_tv_vip_2": {
+      "name": "TV-1080资源",
+      "api": "https://api.yyzy-tv.vip/inc/api_mac10_all.php",
+      "detail": "https://api.1080zyku.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1281,
+      "m3u8_tested": true
+    },
+    "caiji_dyttzyapi_com": {
+      "name": "TV-电影天堂资源",
+      "api": "https://caiji.dyttzyapi.com/api.php/provide/vod",
+      "detail": "https://caiji.dyttzyapi.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1281,
+      "m3u8_tested": true
+    },
+    "api_wujinapi_net": {
+      "name": "TV-无尽资源",
+      "api": "https://api.wujinapi.net/api.php/provide/vod",
+      "detail": "https://api.wujinapi.net",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1282,
+      "m3u8_tested": true
+    },
+    "api_ukuapi88_com": {
+      "name": "TV-U酷资源88",
+      "api": "https://api.ukuapi88.com/api.php/provide/vod",
+      "detail": "https://api.ukuapi88.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1297,
+      "m3u8_tested": true
+    },
+    "cj_ffzyapi_com": {
+      "name": "TV-非凡资源",
+      "api": "https://cj.ffzyapi.com/api.php/provide/vod",
+      "detail": "https://cj.ffzyapi.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1297,
+      "m3u8_tested": true
+    },
+    "api_wujinapi_com": {
+      "name": "TV-无尽资源",
+      "api": "https://api.wujinapi.com/api.php/provide/vod",
+      "detail": "https://wujinzy.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1311,
+      "m3u8_tested": true
+    },
+    "api_apibdzy_com": {
+      "name": "TV-百度云资源",
+      "api": "https://api.apibdzy.com/api.php/provide/vod",
+      "detail": "https://api.apibdzy.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1312,
+      "m3u8_tested": true
+    },
+    "lzizy1_com": {
+      "name": "🥑┃量子┃资源",
+      "api": "https://lzizy1.com/api.php/provide/vod",
+      "detail": "https://lzizy1.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1312,
+      "m3u8_tested": true
+    },
+    "hongniuzy2_com": {
+      "name": "TV-红牛资源",
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod",
+      "detail": "https://www.hongniuzy2.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1327,
+      "m3u8_tested": true
+    },
+    "ikunzyapi_com": {
+      "name": "🔵爱坤资源json",
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8",
+      "detail": "https://ikunzyapi.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1327,
+      "m3u8_tested": true
+    },
+    "ikunzyapi_com_2": {
+      "name": "TV-ikun资源",
+      "api": "https://ikunzyapi.com/api.php/provide/vod",
+      "detail": "https://ikunzyapi.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1359,
+      "m3u8_tested": true
+    },
+    "taopianapi_com": {
+      "name": "TV-淘片资源",
+      "api": "https://taopianapi.com/cjapi/mc10/vod/json.html",
+      "detail": "https://www.taopianzy.com/help.html",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1359,
+      "m3u8_tested": true
+    },
+    "s_360zyzz_com": {
+      "name": "⭐360",
+      "api": "https://360zyzz.com/api.php/provide/vod",
+      "detail": "https://360zy.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1375,
+      "m3u8_tested": true
+    },
+    "api_guangsuapi_com_2": {
+      "name": "TV-光速资源",
+      "api": "https://api.guangsuapi.com/api.php/provide/vod",
+      "detail": "https://api.guangsuapi.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1436,
+      "m3u8_tested": true
+    },
+    "hongniuzy2_com_2": {
+      "name": "🔵红牛资源(hnm3u8)",
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod/from/hnm3u8",
+      "detail": "",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1437,
+      "m3u8_tested": true
+    },
+    "s_360zy_com_2": {
+      "name": "TV-360资源",
+      "api": "https://360zy.com/api.php/provide/vod",
+      "detail": "https://360zy.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1452,
+      "m3u8_tested": true
+    },
+    "api_wujinapi_cc": {
+      "name": "TV-wujinapi无尽",
+      "api": "https://api.wujinapi.cc/api.php/provide/vod",
+      "detail": "https://api.wujinapi.cc",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1452,
+      "m3u8_tested": true
+    },
+    "bycj_rytvapi_com": {
+      "name": "发现源-bycj.rytvapi.com",
+      "api": "https://bycj.rytvapi.com/api.php/provide/vod",
+      "detail": "https://bycj.rytvapi.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1468,
+      "m3u8_tested": true
+    },
+    "api_1080zyku_com": {
+      "name": "TV-1080资源",
+      "api": "https://api.1080zyku.com/inc/api_mac10.php",
+      "detail": "https://api.1080zyku.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1469,
+      "m3u8_tested": true
+    },
+    "zuidazy_me": {
+      "name": "TV-最大点播",
+      "api": "https://zuidazy.me/api.php/provide/vod",
+      "detail": "https://zuidazy.me",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1530,
+      "m3u8_tested": true
+    },
+    "jyzyapi_com": {
+      "name": "TV-金鹰资源",
+      "api": "https://jyzyapi.com/api.php/provide/vod",
+      "detail": "https://jyzyapi.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1530,
+      "m3u8_tested": true
+    },
+    "jinyingzy_com": {
+      "name": "TV-金鹰点播",
+      "api": "https://jinyingzy.com/api.php/provide/vod",
+      "detail": "https://jinyingzy.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1577,
+      "m3u8_tested": true
+    },
+    "cdn_dzzyapi_com": {
+      "name": "TV-大众资源站",
+      "api": "https://cdn.dzzyapi.com/api.php/provide/vod",
+      "detail": "https://cdn.dzzyapi.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1579,
+      "m3u8_tested": true
+    },
+    "api_1080zyku_com_2": {
+      "name": "TV-神马云",
+      "api": "https://api.1080zyku.com/inc/apijson.php",
+      "detail": "https://api.1080zyku.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1609,
+      "m3u8_tested": true
+    },
+    "cj_lzcaiji_com": {
+      "name": "TV-量子",
+      "api": "https://cj.lzcaiji.com/api.php/provide/vod",
+      "detail": "https://cj.lzcaiji.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1609,
+      "m3u8_tested": true
+    },
+    "cj_lziapi_com": {
+      "name": "🔵量子资源(lzm3u8)",
+      "api": "https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8",
+      "detail": "",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1641,
+      "m3u8_tested": true
+    },
+    "api_xinlangapi_com": {
+      "name": "TV-新浪点播",
+      "api": "https://api.xinlangapi.com/xinlangapi.php/provide/vod",
+      "detail": "https://api.xinlangapi.com",
       "is_adult": false,
       "status": "available",
       "latency_ms": 1655,
+      "m3u8_tested": true
+    },
+    "subocaiji_com": {
+      "name": "TV-速博资源",
+      "api": "https://subocaiji.com/api.php/provide/vod",
+      "detail": "https://www.subozy.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1672,
       "m3u8_tested": true
     },
     "subocj_com": {
@@ -659,49 +488,13 @@
       "latency_ms": 1687,
       "m3u8_tested": true
     },
-    "ffzy5_tv": {
-      "name": "TV-非凡影视",
-      "api": "https://ffzy5.tv/api.php/provide/vod",
-      "detail": "https://ffzy5.tv",
+    "huyaapi_com": {
+      "name": "TV-虎牙资源",
+      "api": "https://www.huyaapi.com/api.php/provide/vod",
+      "detail": "https://www.huyaapi.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1719,
-      "m3u8_tested": true
-    },
-    "subocaiji_com": {
-      "name": "TV-速博资源",
-      "api": "https://subocaiji.com/api.php/provide/vod",
-      "detail": "https://www.subozy.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1795,
-      "m3u8_tested": true
-    },
-    "maotaizy_com": {
-      "name": "茅台资源",
-      "api": "https://maotaizy.com/api.php/provide/vod",
-      "detail": "",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1797,
-      "m3u8_tested": true
-    },
-    "cj_lziapi_com": {
-      "name": "🔵量子资源(lzm3u8)",
-      "api": "https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8",
-      "detail": "",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1797,
-      "m3u8_tested": true
-    },
-    "ffzy1_tv": {
-      "name": "⭐非凡",
-      "api": "https://ffzy1.tv/api.php/provide/vod",
-      "detail": "http://ffzy1.tv",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 1827,
+      "latency_ms": 1704,
       "m3u8_tested": true
     },
     "cj_lziapi_com_2": {
@@ -710,25 +503,43 @@
       "detail": "https://lzizy.net",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1859,
+      "latency_ms": 1718,
       "m3u8_tested": true
     },
-    "api_1080zyku_com_4": {
-      "name": "TV-神马云",
-      "api": "https://api.1080zyku.com/inc/apijson.php",
-      "detail": "https://api.1080zyku.com",
+    "lovedan_net": {
+      "name": "TV-艾丹资源",
+      "api": "https://lovedan.net/api.php/provide/vod",
+      "detail": "https://lovedan.net",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1875,
+      "latency_ms": 1812,
       "m3u8_tested": true
     },
-    "api_juliang_live": {
-      "name": "巨量资源",
-      "api": "https://api.juliang.live/api/provide/vod",
-      "detail": "",
+    "yhzy_cc": {
+      "name": "🔅樱花资源ᴴ",
+      "api": "https://yhzy.cc/api.php/provide/vod",
+      "detail": "https://yhzy.cc",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1922,
+      "latency_ms": 1813,
+      "m3u8_tested": true
+    },
+    "bfzyapi_com": {
+      "name": "TV-暴风资源",
+      "api": "https://bfzyapi.com/api.php/provide/vod",
+      "detail": "https://bfzy.tv",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1905,
+      "m3u8_tested": true
+    },
+    "yonghu_ffzyapi8_com": {
+      "name": "发现源-yonghu.ffzyapi8.com",
+      "api": "https://yonghu.ffzyapi8.com/api.php/provide/vod",
+      "detail": "https://yonghu.ffzyapi8.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 1967,
       "m3u8_tested": true
     },
     "iqiyizyapi_com": {
@@ -737,25 +548,25 @@
       "detail": "https://iqiyizyapi.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1983,
+      "latency_ms": 2015,
       "m3u8_tested": true
     },
-    "caiji_maotaizy_cc": {
-      "name": "TV-茅台资源",
-      "api": "https://caiji.maotaizy.cc/api.php/provide/vod",
-      "detail": "https://caiji.maotaizy.cc",
+    "ffzy_tv": {
+      "name": "非凡资源2",
+      "api": "https://www.ffzy.tv/api.php/provide/vod",
+      "detail": "http://ffzy.tv",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 2077,
+      "latency_ms": 2047,
       "m3u8_tested": true
     },
-    "cj_rycjapi_com": {
-      "name": "TV-如意资源",
-      "api": "https://cj.rycjapi.com/api.php/provide/vod",
-      "detail": "https://www.ryzyw.com",
+    "yonghu_ffzyapi8_com_2": {
+      "name": "🎬无广1线 (非凡)",
+      "api": "https://yonghu.ffzyapi8.com/api.php/provide/vod/from/ffm3u8/at/json",
+      "detail": "https://yonghu.ffzyapi8.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 2140,
+      "latency_ms": 2094,
       "m3u8_tested": true
     },
     "dadiapi_com": {
@@ -764,7 +575,25 @@
       "detail": "https://dadiapi.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 2171,
+      "latency_ms": 2155,
+      "m3u8_tested": true
+    },
+    "dy_7772888_xyz": {
+      "name": "TV-tvbox",
+      "api": "https://dy.7772888.xyz/api.php/tvbox",
+      "detail": "https://dy.7772888.xyz",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 2172,
+      "m3u8_tested": true
+    },
+    "cj_rycjapi_com": {
+      "name": "TV-如意资源",
+      "api": "https://cj.rycjapi.com/api.php/provide/vod",
+      "detail": "https://www.ryzyw.com",
+      "is_adult": false,
+      "status": "available",
+      "latency_ms": 2562,
       "m3u8_tested": true
     },
     "api_zeqaht_com": {
@@ -773,7 +602,7 @@
       "detail": "",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 2218,
+      "latency_ms": 2672,
       "m3u8_tested": true
     },
     "api_ukuapi_com": {
@@ -782,16 +611,16 @@
       "detail": "https://api.ukuapi.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 2750,
+      "latency_ms": 2687,
       "m3u8_tested": true
     },
-    "cj_lzcaiji_com": {
-      "name": "TV-量子",
-      "api": "https://cj.lzcaiji.com/api.php/provide/vod",
-      "detail": "https://cj.lzcaiji.com",
+    "api_juliang_live": {
+      "name": "巨量资源",
+      "api": "https://api.juliang.live/api/provide/vod",
+      "detail": "",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 6468,
+      "latency_ms": 4672,
       "m3u8_tested": true
     },
     "jinyingzy_com_2": {
@@ -800,7 +629,7 @@
       "detail": "http://jinyingzy.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 562,
+      "latency_ms": 312,
       "m3u8_tested": true
     },
     "by_bfzyapi_com": {
@@ -809,7 +638,7 @@
       "detail": "",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 641,
+      "latency_ms": 608,
       "m3u8_tested": true
     },
     "s_150_109_94_44": {
@@ -818,7 +647,7 @@
       "detail": "http://150.109.94.44:1112",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 655,
+      "latency_ms": 875,
       "m3u8_tested": true
     },
     "dyttzyw_com": {
@@ -827,7 +656,7 @@
       "detail": "",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 1282,
+      "latency_ms": 1047,
       "m3u8_tested": true
     },
     "jyzyapi_com_2": {
@@ -836,15 +665,7 @@
       "detail": "https://jinyingzy.com",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 906
-    },
-    "api_yparse_com": {
-      "name": "TV-步步高资源",
-      "api": "https://api.yparse.com/api/json",
-      "detail": "https://api.yparse.com",
-      "is_adult": false,
-      "status": "available",
-      "latency_ms": 2077
+      "latency_ms": 1203
     },
     "s_154_219_117_232": {
       "name": "建安资源",
@@ -852,14 +673,14 @@
       "detail": "http://154.219.117.232:9981",
       "is_adult": false,
       "status": "available",
-      "latency_ms": 672
+      "latency_ms": 1344
     }
   },
-  "update_date": "2026-12-24T18:49:21+00:00",
-  "total_sources": 95,
-  "total_available": 148,
+  "update_date": "2026-12-24T19:12:15+00:00",
+  "total_sources": 75,
+  "total_available": 115,
   "total_maybe": 0,
-  "total_included": 95,
+  "total_included": 75,
   "total_adult": 0,
-  "total_normal": 95
+  "total_normal": 75
 }
