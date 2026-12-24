@@ -20,7 +20,7 @@ import threading
 import time
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlparse, urlunparse
@@ -42,6 +42,12 @@ GITHUB_SEARCH_MAX_ITEMS = 200
 GITHUB_ENABLE_CODE_SEARCH = os.environ.get("GITHUB_ENABLE_CODE_SEARCH", "true").lower() in {
     "1", "true", "yes"
 }
+# 默认启用 search/repositories 动态发现近期活跃的同类上游源库（Actions GITHUB_TOKEN 可稳定使用）
+GITHUB_ENABLE_REPO_DISCOVERY = os.environ.get("GITHUB_ENABLE_REPO_DISCOVERY", "true").lower() in {
+    "1", "true", "yes"
+}
+GITHUB_MAX_DISCOVERED_REPOS = int(os.environ.get("GITHUB_MAX_DISCOVERED_REPOS", "15"))
+GITHUB_REPO_ACTIVE_DAYS = int(os.environ.get("GITHUB_REPO_ACTIVE_DAYS", "180"))
 # conservative: 只输出实测可用；balanced: 输出可用+疑似可用；loose: 只剔除明显垃圾/示例源
 STRICTNESS = os.environ.get("STRICTNESS", "balanced").lower()
 # 默认要求接口返回有效 JSON 且支持 wd= 搜索（适配 VPSMoonTV / MoonTV / LunaTV）
@@ -60,21 +66,55 @@ USER_AGENT = (
 ROOT = Path(__file__).resolve().parent
 MANUAL_SOURCES = ROOT / "manual_sources.json"
 
-# 已知远程源库（移除已 404 的 adminlove520/Source-Collector，补入每日自动测活的活跃仓库）
+# 已知远程源库（多生态聚合：LunaTV / MoonTV / OrionTV / TVBox / uzVideo / XPTV 等，均已实测有效）
 SOURCE_REPOS = [
+    # LunaTV 每日测活生态
     ("hafrey1/LunaTV-config", "LunaTV-config.json"),
     ("qianqikun/LunaTV-config", "LunaTV-config.json"),
+    ("tel9980/LunaTV-config", "LunaTV-config.json"),
+    ("kingiu/LunaTV-config", "LunaTV-config.json"),
+    ("AndreFamiglietti/LunaTV-config", "LunaTV-config.json"),
+    ("ysl970/LunaTV-config", "LunaTV-config.json"),
+    ("snowyang228/lunatv-config", "config.json"),
+    # MoonTV 聚合与自维护生态
     ("smallmain/moontv-aggr-config", "full-plus18.json"),
     ("fokeyou/moontv-aggregate-actions", "config.json"),
+    ("shijianus/moontv-source", "config.json"),
+    ("shijianus/moontv-source", "config-adults.json"),
+    ("ciweihaha/moontv-asia", "config.json"),
+    ("lyqnihao/m3u8", "MoonTV/config.json"),
+    ("PAICNI/Videos_PLUS", "MoonTV视频源Plus版.json"),
+    # OrionTV / TVBox / 综合与专项源
+    ("yutian81/data-source", "OrionTV/config.json"),
+    ("gxnas/TvBox", "moontv.json"),
+    ("1837620622/ck_tv", "config.json"),
     ("vodtv/api", "LunaTV-config.json"),
     ("kouzhaobo/TVyuan", "sources.json"),
-    ("YYDS678/uzVideo", "video_sources_sese.json"),
     ("YYDS678/uzVideo", "video_sources_default.json"),
+    ("YYDS678/uzVideo", "video_sources_sese.json"),
     ("iphoneten/CNTV", "config_av.json"),
-    ("PAICNI/Videos_PLUS", "MoonTV视频源Plus版.json"),
     ("kimballic/IPTV2", "小黃AV.txt"),
     ("sooyaaabo/VOD-CMS-Widgets", "XPTV/CMS/AV.json"),
 ]
+
+# 动态发现同类活跃上游源库的仓库搜索词（配合 search/repositories，比 search/code 更不易限流）
+GITHUB_REPO_DISCOVERY_QUERIES = [
+    "LunaTV-config",
+    "moontv-aggr-config",
+    "moontv-aggregate",
+    "moontv-source",
+    "LunaTV 源",
+]
+DISCOVERY_CONFIG_FILENAMES = (
+    "LunaTV-config.json",
+    "full-plus18.json",
+    "full.json",
+    "config.json",
+    "config-adults.json",
+    "sources.json",
+    "api.json",
+    "moontv.json",
+)
 
 GITHUB_CODE_QUERIES = [
     '"api.php/provide/vod" "api_site"',
@@ -475,8 +515,75 @@ def fetch_github_file(repo: str, path: str) -> str | None:
     return None
 
 
-def collect_sources() -> list[dict[str, Any]]:
+def discover_upstream_repos(known_repos: set[str]) -> list[tuple[str, str, str]]:
+    """通过 GitHub search/repositories 动态发现近期活跃的同类源库（返回 (repo, default_branch, filename)）。"""
+    if not GITHUB_ENABLE_REPO_DISCOVERY:
+        print("   ℹ️ 已跳过动态发现上游源库")
+        return []
+
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=GITHUB_REPO_ACTIVE_DAYS)).strftime("%Y-%m-%d")
+    found_repos: OrderedDict[str, str] = OrderedDict()
+    for kw in GITHUB_REPO_DISCOVERY_QUERIES:
+        data, status = github_api(
+            "search/repositories",
+            {"q": f"{kw} pushed:>{cutoff}", "sort": "updated", "per_page": 10},
+        )
+        if status in {403, 429}:
+            print("   ℹ️ search/repositories 触发限流，本轮提前结束动态发现")
+            break
+        for it in (data or {}).get("items", []):
+            repo = str(it.get("full_name") or "")
+            if not repo or repo in known_repos or repo in found_repos:
+                continue
+            if it.get("archived") or repo.lower().startswith("kzb12580/"):
+                continue
+            found_repos[repo] = str(it.get("default_branch") or "main")
+            if len(found_repos) >= GITHUB_MAX_DISCOVERED_REPOS:
+                break
+        if len(found_repos) >= GITHUB_MAX_DISCOVERED_REPOS:
+            break
+        time.sleep(0.6)
+
+    discovered: list[tuple[str, str, str]] = []
+    for repo, branch in found_repos.items():
+        items, status = github_api(f"repos/{repo}/contents")
+        if status in {403, 429}:
+            break
+        if not isinstance(items, list):
+            continue
+        names = {str(it.get("name")) for it in items if isinstance(it, dict) and it.get("type") == "file"}
+        picked = 0
+        for fn in DISCOVERY_CONFIG_FILENAMES:
+            if fn in names:
+                discovered.append((repo, branch, fn))
+                picked += 1
+                if picked >= 2:
+                    break
+        time.sleep(0.15)
+    return discovered
+
+
+def _ingest_text_into_pool(
+    pool: OrderedDict[str, dict[str, Any]],
+    text: str,
+    default_name: str,
+) -> int:
+    parsed_count = 0
+    try:
+        data = json.loads(text.lstrip("\ufeff"))
+        for item in iter_items(data):
+            parsed_count += 1
+            merge_source(pool, item)
+    except Exception:
+        for item in extract_sources_from_text(text, default_name=default_name):
+            parsed_count += 1
+            merge_source(pool, item)
+    return parsed_count
+
+
+def collect_sources() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     pool: OrderedDict[str, dict[str, Any]] = OrderedDict()
+    upstream_report: list[dict[str, Any]] = []
 
     print("\n📥 步骤1: 加载本地稳定种子...")
     local = load_json_file(MANUAL_SOURCES)
@@ -485,25 +592,70 @@ def collect_sources() -> list[dict[str, Any]]:
         for item in iter_items(local):
             local_count += int(merge_source(pool, item, from_manual=True))
     print(f"   ✅ manual_sources.json: +{local_count} 个源")
+    upstream_report.append({
+        "source": "manual_sources.json",
+        "kind": "seed",
+        "status": "ok" if local else "failed",
+        "parsed": local_count,
+        "added": local_count,
+    })
 
-    print("\n📥 步骤2: 合并远程源库...")
+    print(f"\n📥 步骤2: 合并固定上游源库（{len(SOURCE_REPOS)} 个）...")
+    known_repos = {repo for repo, _ in SOURCE_REPOS}
     for repo, filename in SOURCE_REPOS:
         before = len(pool)
         text = fetch_repo_file(repo, filename)
         if text:
-            try:
-                data = json.loads(text.lstrip("\ufeff"))
-                for item in iter_items(data):
-                    merge_source(pool, item)
-            except Exception:
-                for item in extract_sources_from_text(text, default_name=f"发现源-{repo}"):
-                    merge_source(pool, item)
-            print(f"   ✅ {repo}/{filename}: +{len(pool) - before} 个新源")
+            parsed = _ingest_text_into_pool(pool, text, default_name=f"发现源-{repo}")
+            added = len(pool) - before
+            print(f"   ✅ {repo}/{filename}: 解析 {parsed} / +{added} 个新源")
+            upstream_report.append({
+                "source": f"{repo}/{filename}",
+                "kind": "curated",
+                "status": "ok",
+                "parsed": parsed,
+                "added": added,
+            })
         else:
             print(f"   ⚠️ {repo}/{filename}: 未获取到内容")
-        time.sleep(0.25)
+            upstream_report.append({
+                "source": f"{repo}/{filename}",
+                "kind": "curated",
+                "status": "failed",
+                "parsed": 0,
+                "added": 0,
+            })
+        time.sleep(0.2)
 
-    print("\n🔎 步骤3: 搜索 GitHub 公开配置...")
+    print("\n🧭 步骤2.5: 动态发现同类活跃上游源库 (search/repositories)...")
+    discovered = discover_upstream_repos(known_repos)
+    print(f"   🔍 新发现候选配置: {len(discovered)} 个")
+    for repo, branch, filename in discovered:
+        before = len(pool)
+        url = f"https://raw.githubusercontent.com/{repo}/{branch}/{filename}"
+        text = fetch_url_text(url, quiet_404=True)
+        if text:
+            parsed = _ingest_text_into_pool(pool, text, default_name=f"发现源-{repo}")
+            added = len(pool) - before
+            print(f"   ✅ [自动发现] {repo}/{filename}: 解析 {parsed} / +{added} 个新源")
+            upstream_report.append({
+                "source": f"{repo}/{filename}",
+                "kind": "discovered",
+                "status": "ok",
+                "parsed": parsed,
+                "added": added,
+            })
+        else:
+            upstream_report.append({
+                "source": f"{repo}/{filename}",
+                "kind": "discovered",
+                "status": "failed",
+                "parsed": 0,
+                "added": 0,
+            })
+        time.sleep(0.15)
+
+    print("\n🔎 步骤3: 搜索 GitHub 公开配置 (search/code，遇限流自动熔断)...")
     files = github_search_files()
     print(f"   🔍 命中文件: {len(files)} 个")
     github_new = 0
@@ -511,13 +663,7 @@ def collect_sources() -> list[dict[str, Any]]:
         before = len(pool)
         text = fetch_github_file(repo, path)
         if text:
-            try:
-                data = json.loads(text.lstrip("\ufeff"))
-                for item in iter_items(data):
-                    merge_source(pool, item)
-            except Exception:
-                for item in extract_sources_from_text(text, default_name=f"发现源-{repo}"):
-                    merge_source(pool, item)
+            _ingest_text_into_pool(pool, text, default_name=f"发现源-{repo}")
         added = len(pool) - before
         github_new += added
         if added:
@@ -525,7 +671,7 @@ def collect_sources() -> list[dict[str, Any]]:
         time.sleep(0.2)
     print(f"   📦 GitHub 公开配置新增: {github_new} 个源")
 
-    return list(pool.values())
+    return list(pool.values()), upstream_report
 
 
 def request_api(api_url: str, params: dict[str, str], timeout: int = REQUEST_TIMEOUT) -> requests.Response:
@@ -819,7 +965,7 @@ def main() -> None:
     print(f"🎬 视频源爬虫 - {now}")
     print("=" * 50)
 
-    all_sources = collect_sources()
+    all_sources, upstream_report = collect_sources()
     total_adult = sum(1 for s in all_sources if s.get("is_adult"))
     print(f"\n📊 去重后: {len(all_sources)} 个源，其中成人源 {total_adult} 个")
 
@@ -998,6 +1144,24 @@ def main() -> None:
 
     elapsed_all = time.monotonic() - started_all
     rate = len(included) / max(len(all_sources), 1) * 100
+    curated_ok = sum(1 for r in upstream_report if r["kind"] == "curated" and r["status"] == "ok")
+    curated_total = sum(1 for r in upstream_report if r["kind"] == "curated")
+    discovered_ok = sum(1 for r in upstream_report if r["kind"] == "discovered" and r["status"] == "ok")
+    report_lines = [
+        "",
+        "## 上游源库状态",
+        "",
+        f"- 固定上游库: {curated_ok}/{curated_total} 正常",
+        f"- 本轮动态发现活跃库: {discovered_ok} 个",
+        "",
+        "| 来源 | 类型 | 状态 | 解析条数 | 去重后新增 |",
+        "|------|------|------|----------|------------|",
+    ]
+    for r in upstream_report:
+        badge = "✅" if r["status"] == "ok" else "⚠️"
+        report_lines.append(
+            f"| `{r['source']}` | {r['kind']} | {badge} {r['status']} | {r['parsed']} | +{r['added']} |"
+        )
     stats = (
         "# 视频源统计\n\n"
         f"- 更新时间: {now}\n"
@@ -1010,9 +1174,11 @@ def main() -> None:
         f"- 普通输出源: {len(normal_api_site)}（`sources.normal.json`）\n"
         f"- 成人输出源: {len(adult_api_site)}（`sources.adult.json`）\n"
         f"- m3u8整合源: {len(m3u8_api_site)}（普通 {len(m3u8_normal_api_site)} + 成人 {len(m3u8_adult_api_site)}）\n"
-        f"- 纯净 m3u8 普通源: {len(m3u8_normal_api_site)}（`sources.m3u8.normal.json`，推荐 VPSMoonTV 订阅）\n"
+        f"- 纯净 m3u8 普通源: {len(m3u8_normal_api_site)}（`sources.m3u8.normal.json`）\n"
         f"- 明确失效/垃圾: {len(failed)}\n"
         f"- 输出率: {rate:.1f}%\n"
+        + "\n".join(report_lines)
+        + "\n"
     )
     (ROOT / "STATS.md").write_text(stats, encoding="utf-8")
 
