@@ -12,41 +12,51 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 15
+
     steps:
       - name: Checkout
         uses: actions/checkout@v6
         with:
           persist-credentials: true
-        
+
       - name: Setup Python
         uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-          
+
       - name: Install dependencies
-        run: |
-          pip install requests
-          
+        run: pip install -r requirements.txt
+
       - name: Run crawler
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STRICTNESS: conservative
         run: python crawler.py
-        
+
       - name: Get stats
         id: stats
         run: |
-          TOTAL=$(python3 -c "import json; d=json.load(open('sources.json')); print(d.get('total_sources', 0))")
-          AVAILABLE=$(python3 -c "import json; d=json.load(open('sources.json')); print(d.get('total_available', 0))")
-          echo "total=$TOTAL" >> $GITHUB_OUTPUT
-          echo "available=$AVAILABLE" >> $GITHUB_OUTPUT
-          echo "Total: $TOTAL, Available: $AVAILABLE"
-          
+          python3 - <<'PYEOF'
+          import json, os
+          d = json.load(open("sources.json", encoding="utf-8"))
+          print(f"Total: {d.get('total_sources', 0)}, Available: {d.get('total_available', 0)}, Normal: {d.get('total_normal', 0)}, Adult: {d.get('total_adult', 0)}, m3u8_normal: {d.get('m3u8_normal', 0)}, m3u8_adult: {d.get('m3u8_adult', 0)}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              for k in ("total_sources", "total_available", "total_normal", "total_adult", "m3u8_normal", "m3u8_adult"):
+                  fh.write(f"{k}={d.get(k, 0)}\n")
+          PYEOF
+
       - name: Commit changes
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add sources.json sources.compact.json sources.base58.txt sources.normal.json sources.normal.compact.json sources.normal.base58.txt sources.adult.json sources.adult.compact.json sources.adult.base58.txt sources.m3u8.json sources.m3u8.compact.json sources.m3u8.base58.txt STATS.md failed_sources.json maybe_sources.json manual_sources.json crawler.py .github/workflows/update-sources.yml
-          git diff --quiet && git diff --staged --quiet || git commit -m "Update sources - $(date '+%Y-%m-%d')"
+          git add \
+            sources.json sources.compact.json sources.base58.txt \
+            sources.normal.json sources.normal.compact.json sources.normal.base58.txt \
+            sources.adult.json sources.adult.compact.json sources.adult.base58.txt \
+            sources.m3u8.json sources.m3u8.compact.json sources.m3u8.base58.txt \
+            sources.m3u8.normal.json sources.m3u8.normal.compact.json sources.m3u8.normal.base58.txt \
+            sources.m3u8.adult.json sources.m3u8.adult.compact.json sources.m3u8.adult.base58.txt \
+            STATS.md failed_sources.json maybe_sources.json
+          git diff --quiet && git diff --staged --quiet || git commit -m "Update sources - $(date -u '+%Y-%m-%d')"
           git push

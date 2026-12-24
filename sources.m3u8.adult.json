@@ -1,0 +1,463 @@
+{
+  "cache_time": 9200,
+  "strictness": "conservative",
+  "api_site": {
+    "jyzyapi_com_3": {
+      "name": "🔵金鹰资源(jinyingm3u8)",
+      "api": "https://jyzyapi.com/provide/vod/from/jinyingm3u8",
+      "detail": "",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 250,
+      "m3u8_tested": true
+    },
+    "yytv_cc": {
+      "name": "AV-悠悠",
+      "api": "https://yytv.cc/api.php/provide/vod",
+      "detail": "https://yytv.cc",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 844,
+      "m3u8_tested": true
+    },
+    "md91_cc": {
+      "name": "AV-91麻豆",
+      "api": "https://md91.cc/api.php/provide/vod",
+      "detail": "https://md91.cc",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 875,
+      "m3u8_tested": true
+    },
+    "aosikazy8_com": {
+      "name": "AV-奥斯卡资源",
+      "api": "https://aosikazy8.com/api.php/provide/vod",
+      "detail": "https://aosikazy8.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 922,
+      "m3u8_tested": true
+    },
+    "api_ddapi_cc": {
+      "name": "AV-滴滴",
+      "api": "https://api.ddapi.cc/api.php/provide/vod",
+      "detail": "https://didizy.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 937,
+      "m3u8_tested": true
+    },
+    "api_huosuapi_cc": {
+      "name": "AV-火速资源",
+      "api": "https://api.huosuapi.cc/api.php/provide/vod",
+      "detail": "https://api.huosuapi.cc",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 952,
+      "m3u8_tested": true
+    },
+    "apiyutu_com": {
+      "name": "AV-玉兔资源",
+      "api": "https://apiyutu.com/api.php/provide/vod",
+      "detail": "https://apiyutu.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 969,
+      "m3u8_tested": true
+    },
+    "api_douapi_cc": {
+      "name": "AV-豆豆资源",
+      "api": "https://api.douapi.cc/api.php/provide/vod",
+      "detail": "https://doudouzy.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1000,
+      "m3u8_tested": true
+    },
+    "xingba222_com": {
+      "name": "🔞杏吧资源",
+      "api": "https://xingba222.com/api.php/provide/vod",
+      "detail": "https://xingba111.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1000,
+      "m3u8_tested": true
+    },
+    "caiji_kuaichezy_org": {
+      "name": "TV-快车资源",
+      "api": "https://caiji.kuaichezy.org/api.php/provide/vod",
+      "detail": "https://kuaichezy.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1016,
+      "m3u8_tested": true
+    },
+    "jipinvip1_com": {
+      "name": "AV-极品资源",
+      "api": "https://jipinvip1.com/api.php/provide/vod",
+      "detail": "https://jipinvip1.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1030,
+      "m3u8_tested": true
+    },
+    "hsckzy_xyz": {
+      "name": "🔞黄色仓库",
+      "api": "https://hsckzy.xyz/api.php/provide/vod",
+      "detail": "https://hsckzy.xyz",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1030,
+      "m3u8_tested": true
+    },
+    "jyzyapi_com_4": {
+      "name": "TV-金鹰资源",
+      "api": "https://jyzyapi.com/provide/vod",
+      "detail": "https://jyzyapi.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1045,
+      "m3u8_tested": true
+    },
+    "beiyong_slapibf_com": {
+      "name": "🔞森林资源",
+      "api": "https://beiyong.slapibf.com/api.php/provide/vod",
+      "detail": "https://slapibf.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1063,
+      "m3u8_tested": true
+    },
+    "jkunzyapi_com": {
+      "name": "AV-JKUN资源",
+      "api": "https://jkunzyapi.com/api.php/provide/vod",
+      "detail": "https://jkunzyapi.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1077,
+      "m3u8_tested": true
+    },
+    "s_91md_me": {
+      "name": "AV-91麻豆",
+      "api": "https://91md.me/api.php/provide/vod",
+      "detail": "https://91md.me",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1125,
+      "m3u8_tested": true
+    },
+    "slapibf_com": {
+      "name": "AV-森林资源",
+      "api": "https://slapibf.com/api.php/provide/vod",
+      "detail": "https://slapibf.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1156,
+      "m3u8_tested": true
+    },
+    "api_heiapi_cc": {
+      "name": "AV-嘿嘿资源",
+      "api": "https://api.heiapi.cc/api.php/provide/vod",
+      "detail": "https://api.heiapi.cc",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1187,
+      "m3u8_tested": true
+    },
+    "yutuzy10_com": {
+      "name": "🔞玉兔资源",
+      "api": "https://yutuzy10.com/api.php/provide/vod",
+      "detail": "https://yutuzy10.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1187,
+      "m3u8_tested": true
+    },
+    "hhzyapi_com_2": {
+      "name": "🔞豪华资源",
+      "api": "https://hhzyapi.com/api.php/provide/vod/from/hhm3u8/at/json",
+      "detail": "https://hhzyapi.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1217,
+      "m3u8_tested": true
+    },
+    "api_xgbbk8_com": {
+      "name": "AV-杏吧资源",
+      "api": "https://api.xgbbk8.com/api.php/provide/vod",
+      "detail": "https://api.xgbbk8.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1250,
+      "m3u8_tested": true
+    },
+    "ckzy1_com": {
+      "name": "🔞CK资源",
+      "api": "https://www.ckzy1.com/api.php/provide/vod",
+      "detail": "https://www.ckzy1.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1265,
+      "m3u8_tested": true
+    },
+    "bhziyuan_com": {
+      "name": "AV-百花资源",
+      "api": "https://bhziyuan.com/api.php/provide/vod",
+      "detail": "https://bhziyuan.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1280,
+      "m3u8_tested": true
+    },
+    "apidanaizi_com": {
+      "name": "AV-大奶子资源",
+      "api": "https://apidanaizi.com/api.php/provide/vod",
+      "detail": "https://apidanaizi.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1282,
+      "m3u8_tested": true
+    },
+    "hsckzy888_com": {
+      "name": "AV-黄色资源",
+      "api": "https://hsckzy888.com/api.php/provide/vod",
+      "detail": "https://hsckzy888.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1297,
+      "m3u8_tested": true
+    },
+    "s_155api_com": {
+      "name": "AV-155资源",
+      "api": "https://155api.com/api.php/provide/vod",
+      "detail": "https://155api.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1313,
+      "m3u8_tested": true
+    },
+    "aosikazy_com": {
+      "name": "AV-奥斯卡资源",
+      "api": "https://aosikazy.com/api.php/provide/vod",
+      "detail": "https://aosikazy.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1328,
+      "m3u8_tested": true
+    },
+    "hsckzy_vip": {
+      "name": "AV-黄色仓库资源",
+      "api": "https://hsckzy.vip/api.php/provide/vod",
+      "detail": "https://hsckzy.vip",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1343,
+      "m3u8_tested": true
+    },
+    "s_19q_cc": {
+      "name": "AV-19",
+      "api": "https://19q.cc/api.php/provide/vod",
+      "detail": "https://19q.cc",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1358,
+      "m3u8_tested": true
+    },
+    "lbapi9_com": {
+      "name": "AV-乐播资源",
+      "api": "https://lbapi9.com/api.php/provide/vod",
+      "detail": "https://lbapi9.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1407,
+      "m3u8_tested": true
+    },
+    "ckzy_me": {
+      "name": "TV-CK资源",
+      "api": "https://ckzy.me/api.php/provide/vod",
+      "detail": "https://ckzy.me",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1407,
+      "m3u8_tested": true
+    },
+    "apilsbzy1_com": {
+      "name": "AV-老色逼资源",
+      "api": "https://apilsbzy1.com/api.php/provide/vod",
+      "detail": "https://apilsbzy1.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1437,
+      "m3u8_tested": true
+    },
+    "heiliaozyapi_com": {
+      "name": "AV-黑料",
+      "api": "https://www.heiliaozyapi.com/api.php/provide/vod",
+      "detail": "https://heiliaozy.cc",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1468,
+      "m3u8_tested": true
+    },
+    "aosikazy1_com": {
+      "name": "🔞AV-奥斯卡资源",
+      "api": "https://aosikazy1.com/api.php/provide/vod",
+      "detail": "https://aosikazy1.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1719,
+      "m3u8_tested": true
+    },
+    "dadiapi_com_2": {
+      "name": "🔞大地资源",
+      "api": "https://dadiapi.com/apple_m3u8.php",
+      "detail": "",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1782,
+      "m3u8_tested": true
+    },
+    "shayuzy1_com": {
+      "name": "AV-鲨鱼资源",
+      "api": "https://shayuzy1.com/api.php/provide/vod",
+      "detail": "https://shayuzy1.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1811,
+      "m3u8_tested": true
+    },
+    "naixxzy_com": {
+      "name": "AV-奶香香",
+      "api": "https://naixxzy.com/api.php/provide/vod",
+      "detail": "https://Naixxzy.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1842,
+      "m3u8_tested": true
+    },
+    "xingba111_com": {
+      "name": "AV-杏吧资源",
+      "api": "https://xingba111.com/api.php/provide/vod",
+      "detail": "https://xingba111.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 1859,
+      "m3u8_tested": true
+    },
+    "fqzy_me": {
+      "name": "AV-番茄资源",
+      "api": "https://fqzy.me/api.php/provide/vod",
+      "detail": "",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 2000,
+      "m3u8_tested": true
+    },
+    "apilj_com": {
+      "name": "AV-辣椒资源",
+      "api": "https://apilj.com/api.php/provide/vod",
+      "detail": "https://apilj.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 2030,
+      "m3u8_tested": true
+    },
+    "thzy1_me": {
+      "name": "AV-桃花",
+      "api": "https://thzy1.me/api.php/provide/vod",
+      "detail": "https://thzy8.me",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 2047,
+      "m3u8_tested": true
+    },
+    "jingpinx_com": {
+      "name": "AV-精品资源",
+      "api": "https://www.jingpinx.com/api.php/provide/vod",
+      "detail": "https://www.jingpinx.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 2109,
+      "m3u8_tested": true
+    },
+    "dadiapi_com_3": {
+      "name": "🔞大地资源",
+      "api": "https://dadiapi.com/feifei",
+      "detail": "https://dadizy11.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 2265,
+      "m3u8_tested": true
+    },
+    "dadiapi_com_4": {
+      "name": "🔞大地资源",
+      "api": "https://dadiapi.com/feifei2",
+      "detail": "https://dadizy11.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 2342,
+      "m3u8_tested": true
+    },
+    "shayuapi_com": {
+      "name": "AV-鲨鱼资源",
+      "api": "https://shayuapi.com/api.php/provide/vod",
+      "detail": "https://shayuapi.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 2358,
+      "m3u8_tested": true
+    },
+    "chujia_cc": {
+      "name": "AV-精东",
+      "api": "http://chujia.cc/api.php/provide/vod",
+      "detail": "http://chujia.cc",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 327,
+      "m3u8_tested": true
+    },
+    "lajiaozy18_com": {
+      "name": "*辣椒资源",
+      "api": "http://www.lajiaozy18.com/api.php/provide/vod",
+      "detail": "http://www.lajiaozy18.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 609,
+      "m3u8_tested": true
+    },
+    "api_11bat_com": {
+      "name": "*辣椒资源",
+      "api": "http://api.11bat.com/api.php/provide/vod",
+      "detail": "http://api.11bat.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 625,
+      "m3u8_tested": true
+    },
+    "dadiapi_com_5": {
+      "name": "🔞成人09",
+      "api": "http://dadiapi.com/api.php",
+      "detail": "",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 719,
+      "m3u8_tested": true
+    },
+    "fhapiby_com": {
+      "name": "🔞番号资源4",
+      "api": "http://fhapiby.com/api.php/provide/vod",
+      "detail": "http://fhzy10.com",
+      "is_adult": true,
+      "status": "available",
+      "latency_ms": 750,
+      "m3u8_tested": true
+    }
+  },
+  "update_date": "2026-12-24T18:49:21+00:00",
+  "total_sources": 50,
+  "total_available": 148,
+  "total_maybe": 0,
+  "total_included": 50,
+  "total_adult": 50,
+  "total_normal": 0
+}

@@ -1,37 +1,28 @@
-// Cloudflare Worker: return pre-generated Base58 video source subscription.
+// Cloudflare Worker: return pre-generated Base58 / JSON video source subscription.
 //
 // Why pre-generated?
 // Base58 encoding a large sources.json inside Worker can exceed Cloudflare CPU limits
-// (Error 1102). The crawler now generates sources.base58.txt in GitHub Actions.
+// (Error 1102). The crawler now generates *.base58.txt in GitHub Actions.
 // This Worker only fetches and caches that text, so it is fast and stable.
 //
-// Usage for app subscription:
-//   https://your-worker.example.com/?url=https://raw.githubusercontent.com/kzb12580/TV-source-crawler/refs/heads/main/sources.json
-//   https://your-worker.example.com/?url=https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main/sources.json
-//
-// The url=... form is kept for compatibility with apps that require a JSON config
-// subscription address and expect this Worker to return Base58 encoded text.
-// For the known TV-source-crawler JSON, the Worker maps sources.json ->
-// pre-generated sources.base58.txt to avoid Cloudflare Error 1102.
-//
-// Debug / raw files:
-//   /?url=...&raw=1 -> sources.compact.json
-//   /?file=json     -> sources.json
-//   /?file=base58   -> sources.base58.txt
-//
-// Optional env vars:
-//   BASE58_URL    default: https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main/sources.base58.txt
-//   COMPACT_URL   default: https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main/sources.compact.json
-//   JSON_URL      default: https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main/sources.json
-//   ACCESS_TOKEN  optional token protection
-//   CACHE_TTL     optional seconds, default 3600
+// Usage:
+//   /?url=https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main/sources.json
+//   /?url=https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main/sources.m3u8.normal.json
+//   /?url=...&raw=1 -> corresponding *.compact.json
+//   /?file=base58 | compact | json | normal | adult | m3u8 | m3u8.normal | m3u8.adult
 
 const RAW_BASE = 'https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main'
 const CDN_BASE = 'https://cdn.jsdelivr.net/gh/kzb12580/TV-source-crawler@main'
-const DEFAULT_BASE58_URL = `${RAW_BASE}/sources.base58.txt`
-const DEFAULT_COMPACT_URL = `${RAW_BASE}/sources.compact.json`
-const DEFAULT_JSON_URL = `${RAW_BASE}/sources.json`
 const DEFAULT_CACHE_TTL = 3600
+
+const KNOWN_PREFIXES = [
+  'sources',
+  'sources.normal',
+  'sources.adult',
+  'sources.m3u8',
+  'sources.m3u8.normal',
+  'sources.m3u8.adult',
+]
 
 export default {
   async fetch(request, env, ctx) {
@@ -68,7 +59,9 @@ async function handleRequest(request, env = {}, ctx = {}) {
 
     let { upstreamUrl, fallbackUrl, contentType, encoded, mode } = resolved
 
-    const cacheKey = new Request(`${url.origin}${url.pathname}?mode=${mode}&src=${encodeURIComponent(sourceParam || file || (raw ? 'raw' : 'default'))}`)
+    const cacheKey = new Request(
+      `${url.origin}${url.pathname}?mode=${mode}&raw=${raw ? 1 : 0}&src=${encodeURIComponent(sourceParam || file || 'default')}`
+    )
     const cached = await caches.default.match(cacheKey)
     if (cached) return withCors(cached)
 
@@ -79,7 +72,6 @@ async function handleRequest(request, env = {}, ctx = {}) {
     }
 
     if (!upstream.ok) {
-      // 部分播放器把非 200 直接显示“拉取失败: 503”。这里返回 502 更明确。
       return corsResponse(`Failed to fetch source file: HTTP ${upstream.status}`, 502)
     }
 
@@ -101,64 +93,65 @@ async function handleRequest(request, env = {}, ctx = {}) {
   }
 }
 
-function resolveUpstream({ file, raw, sourceParam, env }) {
-  let upstreamUrl = env.BASE58_URL || DEFAULT_BASE58_URL
-  let fallbackUrl = `${CDN_BASE}/sources.base58.txt`
-  let contentType = 'text/plain; charset=utf-8'
-  let encoded = 'base58'
-  let mode = 'base58'
+function prefixToTarget(prefix, raw, env, asFullJson = false) {
+  const filename = asFullJson
+    ? `${prefix}.json`
+    : raw
+      ? `${prefix}.compact.json`
+      : `${prefix}.base58.txt`
+  const envKey = prefix === 'sources' && !asFullJson
+    ? (raw ? 'COMPACT_URL' : 'BASE58_URL')
+    : (prefix === 'sources' && asFullJson ? 'JSON_URL' : '')
+  const upstreamUrl = (envKey && env[envKey]) || `${RAW_BASE}/${filename}`
+  const fallbackUrl = `${CDN_BASE}/${filename}`
+  const contentType = asFullJson || raw
+    ? 'application/json; charset=utf-8'
+    : 'text/plain; charset=utf-8'
+  const encoded = asFullJson || raw ? 'none' : 'base58'
+  const mode = `${prefix}-${asFullJson ? 'json' : raw ? 'compact' : 'base58'}`
+  return { ok: true, upstreamUrl, fallbackUrl, contentType, encoded, mode }
+}
 
+function resolveUpstream({ file, raw, sourceParam, env }) {
   if (sourceParam) {
     const source = validateSourceParam(sourceParam)
     if (!source.ok) return source
-
-    // 关键兼容：软件仍然传 ?url=...sources.json，Worker 返回对应的 Base58。
-    // 不在 Worker 内实时编码，避免 1102。
-    if (source.kind === 'sources-json') {
-      if (raw) {
-        upstreamUrl = env.COMPACT_URL || DEFAULT_COMPACT_URL
-        fallbackUrl = `${CDN_BASE}/sources.compact.json`
-        contentType = 'application/json; charset=utf-8'
-        encoded = 'none'
-        mode = 'compact-from-url'
-      } else {
-        upstreamUrl = env.BASE58_URL || DEFAULT_BASE58_URL
-        fallbackUrl = `${CDN_BASE}/sources.base58.txt`
-        mode = 'base58-from-url'
-      }
-      return { ok: true, upstreamUrl, fallbackUrl, contentType, encoded, mode }
+    if (source.kind === 'prefix-json') {
+      return prefixToTarget(source.prefix, raw, env, false)
     }
-
     if (source.kind === 'base58') {
-      upstreamUrl = source.url
-      fallbackUrl = source.url.replace('https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main', CDN_BASE)
-      return { ok: true, upstreamUrl, fallbackUrl, contentType, encoded, mode: 'base58-url' }
+      return {
+        ok: true,
+        upstreamUrl: source.url,
+        fallbackUrl: source.url.replace(RAW_BASE, CDN_BASE),
+        contentType: 'text/plain; charset=utf-8',
+        encoded: 'base58',
+        mode: `${source.prefix}-base58-url`,
+      }
     }
-
-    return { ok: false, status: 400, message: 'Only TV-source-crawler sources.json/base58 URLs are supported' }
+    return { ok: false, status: 400, message: 'Only TV-source-crawler sources*.json/base58 URLs are supported' }
   }
 
-  if (raw || file === 'compact') {
-    upstreamUrl = env.COMPACT_URL || DEFAULT_COMPACT_URL
-    fallbackUrl = `${CDN_BASE}/sources.compact.json`
-    contentType = 'application/json; charset=utf-8'
-    encoded = 'none'
-    mode = 'compact'
-  } else if (file === 'json') {
-    upstreamUrl = env.JSON_URL || DEFAULT_JSON_URL
-    fallbackUrl = `${CDN_BASE}/sources.json`
-    contentType = 'application/json; charset=utf-8'
-    encoded = 'none'
-    mode = 'json'
-  } else if (file === 'base58' || !file) {
-    upstreamUrl = env.BASE58_URL || DEFAULT_BASE58_URL
-    fallbackUrl = `${CDN_BASE}/sources.base58.txt`
-    mode = 'base58'
-  } else {
-    return { ok: false, status: 400, message: 'Invalid file parameter. Use base58, compact, json, or raw=1.' }
+  if (!file || file === 'base58') return prefixToTarget('sources', raw, env, false)
+  if (file === 'compact') return prefixToTarget('sources', true, env, false)
+  if (file === 'json') return prefixToTarget('sources', true, env, true)
+
+  const fileMap = {
+    'normal': 'sources.normal',
+    'adult': 'sources.adult',
+    'm3u8': 'sources.m3u8',
+    'm3u8.normal': 'sources.m3u8.normal',
+    'm3u8.adult': 'sources.m3u8.adult',
+  }
+  if (fileMap[file]) {
+    return prefixToTarget(fileMap[file], raw, env, false)
   }
 
-  return { ok: true, upstreamUrl, fallbackUrl, contentType, encoded, mode }
+  return {
+    ok: false,
+    status: 400,
+    message: 'Invalid file parameter. Use base58, compact, json, normal, adult, m3u8, m3u8.normal, m3u8.adult, or raw=1.',
+  }
 }
 
 function validateSourceParam(input) {
@@ -180,25 +173,27 @@ function validateSourceParam(input) {
   }
 
   const normalizedPath = url.pathname.replace('/refs/heads/main/', '/main/')
-  const isRepo = normalizedPath.includes('/kzb12580/TV-source-crawler/')
-  if (!isRepo) {
+  if (!normalizedPath.includes('/kzb12580/TV-source-crawler/')) {
     return { ok: false, status: 403, message: 'Only kzb12580/TV-source-crawler source URLs are allowed' }
   }
 
-  if (normalizedPath.endsWith('/sources.json')) {
-    return { ok: true, kind: 'sources-json', url: url.toString() }
+  for (const prefix of [...KNOWN_PREFIXES].sort((a, b) => b.length - a.length)) {
+    if (normalizedPath.endsWith(`/${prefix}.json`) || normalizedPath.endsWith(`/${prefix}.compact.json`)) {
+      return { ok: true, kind: 'prefix-json', prefix, url: url.toString() }
+    }
+    if (normalizedPath.endsWith(`/${prefix}.base58.txt`)) {
+      return { ok: true, kind: 'base58', prefix, url: url.toString().replace('/refs/heads/main/', '/main/') }
+    }
   }
-  if (normalizedPath.endsWith('/sources.base58.txt')) {
-    return { ok: true, kind: 'base58', url: url.toString().replace('/refs/heads/main/', '/main/') }
-  }
-  return { ok: true, kind: 'other', url: url.toString() }
+
+  return { ok: false, status: 400, message: 'Unsupported TV-source-crawler source file' }
 }
 
 function fetchSource(upstreamUrl, contentType, cacheTtl) {
   return fetch(upstreamUrl, {
     headers: {
       'Accept': contentType,
-      'User-Agent': 'TV-source-crawler-worker/2.1',
+      'User-Agent': 'TV-source-crawler-worker/2.2',
     },
     cf: { cacheTtl, cacheEverything: true },
   })

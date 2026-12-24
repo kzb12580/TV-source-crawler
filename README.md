@@ -1,85 +1,64 @@
 # TV-Source-Crawler 🎬
 
 [![更新视频源](https://github.com/kzb12580/TV-source-crawler/actions/workflows/update-sources.yml/badge.svg)](https://github.com/kzb12580/TV-source-crawler/actions/workflows/update-sources.yml)
-[![可用源](https://img.shields.io/badge/可用源-动态-brightgreen)](https://github.com/kzb12580/TV-source-crawler/blob/main/sources.json)
+[![最新统计](https://img.shields.io/badge/统计-STATS.md-blue)](https://github.com/kzb12580/TV-source-crawler/blob/main/STATS.md)
 
-自动爬取、检测和维护视频源列表。
+自动爬取、去重、测活并维护适用于 **VPSMoonTV / MoonTV / LunaTV** 的视频源列表。
 
-## ✨ 功能
+## ✨ 核心特性
 
-- 🕷️ **自动爬取**: 从多个来源自动爬取视频源
-- 🧪 **可用性检测**: 自动检测源是否可用
-- 🗑️ **失效清理**: 自动移除失效源
-- 📊 **统计报告**: 生成可用源统计报告
-- ⏰ **定时更新**: 每周自动更新一次
+- 🕷️ **多源聚合**: 以 `manual_sources.json` 为种子，自动合并多个活跃维护的 GitHub 开源配置（支持 `main`/`master` 分支自动回退）
+- 🧹 **智能去重与解包**: 自动解包常见第三方 CORS 中转代理（`?url=https://...`），按真实接口地址去重并优先保留 HTTPS
+- 🧪 **准确测活**: 支持 BOM 清洗、JSON/XML 双解析、识别 HTML 伪装页与停放域名、记录响应延迟并按速度排序
+- 🎞️ **快速 m3u8 校验**: 优先通过 `?ac=videolist&pg=1` 单请求扫描全部播放器线路验证 `.m3u8` 播放地址
+- 🛡️ **限流保护**: GitHub `search/code` 触发 `429`/`403` 限流时自动熔断，不空刷请求
+- ⏰ **定时维护**: 每周一北京时间上午 10:00（UTC `02:00`）自动更新，也可在 Actions 手动触发
 
-## 📊 目标
+## 📦 订阅文件说明
 
-- 总源数: **110+**
-- 可用源数: **90+**
-- 可用率: **80%+**
+> [!IMPORTANT]
+> `sources.json` 为**全量合并文件（含成人源）**；如果用于 `VPSMoonTV` / `MoonTV` 日常追剧且不想混入成人源，请订阅 **`sources.m3u8.normal.compact.json`** 或 **`sources.normal.json`**。
 
-## 📦 使用
+| 文件 | 内容 | 推荐场景 |
+|------|------|----------|
+| `sources.m3u8.normal.compact.json` | 实测可用 + 通过 m3u8 校验的**纯净普通源**（精简版） | **VPSMoonTV / MoonTV 首选订阅** |
+| `sources.m3u8.normal.json` | 同上（带延迟/状态元数据） | 查看测活详情 |
+| `sources.normal.json` / `.compact.json` | 全部实测可用普通源（含非 m3u8 / XML 源） | 追求源覆盖面 |
+| `sources.m3u8.json` / `.compact.json` | 全部通过 m3u8 校验源（普通 + 成人） | 需要混合源 |
+| `sources.adult.json` / `sources.m3u8.adult.json` | 成人源独立列表 | 单独备份或订阅 |
+| `sources.json` / `.compact.json` | 全量合并列表（普通 + 成人） | 全量归档 |
+| `*.base58.txt` | 对应的 Base58 预编码文本 | 兼容 Base58 订阅客户端 |
 
-### 获取最新源列表
+### 直链示例
 
-```bash
-# JSON 格式
-curl -sL https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main/sources.json
+```text
+# 推荐 VPSMoonTV / MoonTV（纯净普通源 + m3u8 校验）
+https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main/sources.m3u8.normal.compact.json
 
-# 或直接在项目中引用
-# config.json 或 api.json
+# 全部普通源
+https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main/sources.normal.json
+
+# 全量（含成人）
+https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main/sources.json
 ```
 
-### 在 LunaTV/MoonTV 中使用
-
-将 `sources.json` 中的 `api_site` 内容复制到你的项目配置中。
-
-## 🔄 更新机制
-
-- **自动更新**: 每周一北京时间上午 10 点
-- **手动触发**: 在 Actions 页面手动运行
-
-## 📁 文件说明
-
-| 文件 | 说明 |
-|------|------|
-| `sources.json` | 最新的视频源列表 |
-| `STATS.md` | 统计报告 |
-| `crawler.py` | 爬虫脚本 |
-
-## 🔗 数据来源
-
-- GitHub 开源项目
-- Gitee 开源项目
-- 已知稳定源
-
-## 📋 源格式
-
-```json
-{
-  "api_1": {
-    "name": "源名称",
-    "api": "https://example.com/api.php/provide/vod",
-    "detail": "https://example.com",
-    "status": "available"
-  }
-}
-```
+最新数量与耗时见 [STATS.md](./STATS.md)。
 
 ## 🛠️ 本地运行
 
 ```bash
-# 克隆仓库
-git clone https://github.com/kzb12580/TV-source-crawler.git
-cd TV-source-crawler
+pip install -r requirements.txt
 
-# 安装依赖
-pip install requests aiohttp
-
-# 运行爬虫
-python crawler.py
+# 默认 balanced（保留疑似源）；Actions 使用 conservative（仅保留实测可用）
+STRICTNESS=conservative python crawler.py
 ```
+
+### Cloudflare Worker（`worker-base58.js`）
+
+用于兼容要求 Base58 编码的客户端，直接读取预生成文件避免 Worker CPU 超限（Error 1102）：
+- `/?file=base58`、`/?file=normal`、`/?file=adult`、`/?file=m3u8`、`/?file=m3u8.normal`、`/?file=m3u8.adult`
+- 追加 `&raw=1` 返回对应 `.compact.json`
+- 也兼容 `/?url=https://raw.githubusercontent.com/kzb12580/TV-source-crawler/main/sources*.json`
 
 ## 📜 License
 

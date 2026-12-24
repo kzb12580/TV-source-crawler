@@ -3,10 +3,11 @@
 视频源爬虫/整理器
 
 原则：
-- 成人源与普通源同等保留，不做内容类型过滤；
-- 以 manual_sources.json 作为稳定种子，再合并远程开源配置；
-- 按 API 地址去重，保留更完整的名称、detail、is_adult 标记；
-- 测活只剔除明显不可访问/明显不是采集接口的源。
+- 成人源与普通源同等保留，按类型拆分输出（不混丢）；
+- 以 manual_sources.json 作为稳定种子，再合并活跃维护的远程开源配置；
+- 自动解包第三方 CORS 中转代理（如 ?url=https://...），按真实 API 地址去重；
+- 测活兼顾准确与速度：识别 HTML 伪装页/停放域名、支持 BOM、先测 videolist&pg=1 验证 m3u8；
+- 输出格式兼容 LunaTV / MoonTV / VPSMoonTV（api_site）与 Base58 订阅。
 """
 
 from __future__ import annotations
@@ -15,56 +16,54 @@ import json
 import os
 import re
 import subprocess
+import threading
 import time
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse, urlunparse
 
 import requests
 
 REQUEST_TIMEOUT = 8
 MAX_WORKERS = 30
 CACHE_TIME = 9200
-M3U8_TIMEOUT = 12
-# m3u8 测试关键词：普通源用当下热门电视剧/电影/综艺
-M3U8_NORMAL_KEYWORDS = [
-    # 电视剧
-    "甄嬛传", "知否知否应是绿肥红瘦", "琅琊榜", "武林外传", "新三国",
-    "繁花", "庆余年", "乡村爱情", "狂飙", "漫长的季节", "三体", "人世间", "苍兰诀",
-    # 美剧/韩剧/英剧
-    "老友记", "Friends", "生活大爆炸", "The Big Bang Theory",
-    "权力的游戏", "Game of Thrones", "请回答1988", "神秘博士",
-    # 动漫
-    "海贼王", "航海王", "名侦探柯南", "火影忍者", "鬼灭之刃", "进击的巨人",
-    "斗罗大陆", "完美世界", "凡人修仙传", "狐妖小红娘", "死神", "银魂",
-    # 综艺
-    "快乐大本营", "乘风破浪的姐姐", "Running Man", "奔跑吧",
-    # 纪录片/电影
-    "地球脉动", "流浪地球", "孤注一掷",
+M3U8_TIMEOUT = 10
+# 兜底 m3u8 搜索关键词（优先使用 ?ac=videolist&pg=1，仅在无结果时回退少量高命中关键词）
+M3U8_NORMAL_FALLBACK_KEYWORDS = [
+    "庆余年", "狂飙", "甄嬛传", "海贼王", "流浪地球",
 ]
-# m3u8 测试关键词：成人源用常见成人内容名
-M3U8_ADULT_KEYWORDS = ["麻豆", "娜娜", "蜜桃"]
+M3U8_ADULT_FALLBACK_KEYWORDS = ["麻豆", "娜娜", "蜜桃"]
 GITHUB_SEARCH_PER_PAGE = 30
-GITHUB_SEARCH_MAX_ITEMS = 300
+GITHUB_SEARCH_MAX_ITEMS = 200
+# 默认在 Actions 中允许尝试 code search，遇到 429/403 限流立即熔断不再空刷
+GITHUB_ENABLE_CODE_SEARCH = os.environ.get("GITHUB_ENABLE_CODE_SEARCH", "true").lower() in {
+    "1", "true", "yes"
+}
 # conservative: 只输出实测可用；balanced: 输出可用+疑似可用；loose: 只剔除明显垃圾/示例源
 STRICTNESS = os.environ.get("STRICTNESS", "balanced").lower()
 TEST_KEYWORDS = ("热门", "电影")
-USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/131.0.0.0 Safari/537.36"
+)
 
 ROOT = Path(__file__).resolve().parent
 MANUAL_SOURCES = ROOT / "manual_sources.json"
 
-# 已知远程源库。manual_sources.json 是主来源；远程源和 GitHub 公开搜索只做补充。
+# 已知远程源库（移除已 404 的 adminlove520/Source-Collector，补入每日自动测活的活跃仓库）
 SOURCE_REPOS = [
+    ("hafrey1/LunaTV-config", "LunaTV-config.json"),
+    ("qianqikun/LunaTV-config", "LunaTV-config.json"),
+    ("smallmain/moontv-aggr-config", "full-plus18.json"),
+    ("fokeyou/moontv-aggregate-actions", "config.json"),
     ("vodtv/api", "LunaTV-config.json"),
     ("kouzhaobo/TVyuan", "sources.json"),
     ("YYDS678/uzVideo", "video_sources_sese.json"),
     ("YYDS678/uzVideo", "video_sources_default.json"),
-    ("adminlove520/Source-Collector", "config_isadult.json"),
-    ("adminlove520/Source-Collector", "configplus_isadult.json"),
     ("iphoneten/CNTV", "config_av.json"),
     ("PAICNI/Videos_PLUS", "MoonTV视频源Plus版.json"),
     ("kimballic/IPTV2", "小黃AV.txt"),
@@ -76,35 +75,112 @@ GITHUB_CODE_QUERIES = [
     '"api.php/provide/vod" "is_adult"',
     '"api.php/provide/vod" "AV-"',
     '"api.php/provide/vod" "采集"',
-    '"/api.php/provide/vod" "name" "api"',
     '"inc/apijson" "api_site"',
 ]
 
 API_URL_RE = re.compile(
-    r"https?://[^\s'\"<>，,，）)]+?(?:api\.php/provide(?:/vod)?|provide/vod|inc/api[^\s'\"<>，,，）)]*\.php|inc/apijson[^\s'\"<>，,，）)]*\.php|api/json\.php|api/json)",
+    r"https?://[^\s'\"<>，,）)]+?(?:api\.php/provide(?:/vod)?|provide/vod|inc/api[^\s'\"<>，,）)]*\.php|inc/apijson[^\s'\"<>，,）)]*\.php|api/json\.php|api/json)",
     re.IGNORECASE,
 )
 
 ADULT_HINTS = (
     "AV-", "🔞", "成人", "福利", "麻豆", "番号", "伦理", "情色", "黄色", "黄黄",
-    "老色", "色猫", "色南", "色嗨", "白嫖", "淫", "香奶", "奶香", "杏吧", "小鸡",
-    "91", "souav", "gayapi", "sex", "xrbsp", "kxgav", "msnii", "gdlsp",
+    "老色", "色猫", "色南", "色嗨", "白嫖", "淫", "香奶", "奶香", "大奶", "杏吧",
+    "小鸡", "桃花", "黑料", "黄av", "豆豆", "滴滴", "辣椒", "91", "souav", "gayapi",
+    "sex", "xrbsp", "kxgav", "msnii", "gdlsp", "danaizi", "thzy", "heiliao",
+    "semao", "hsck", "apilsbzy", "aosika", "jingpinx", "slapibf", "jkun",
+    "apiyutu", "naixx", "shayuapi", "apilj", "douapi", "ddapi", "xingba",
+    "lajiaozy", "11bat.com", "dadiapi.com/feifei", "ckzy",
 )
 
 # 需要单词边界匹配的关键词（避免 "av" 误匹配 "available"/"havfun" 等）
 ADULT_HINTS_RE = re.compile(
-    r"(?<![a-z])(?:av|sese|caoliu|cl2|91porn)(?![a-z])",
+    r"(?<![a-z])(?:av|sese|caoliu|cl2|91porn|nsfw|r18)(?![a-z])",
     re.IGNORECASE,
 )
+
+# 明显非接口页面 / 域名停放 / WAF 拦截特征
+HTML_MARKERS = (
+    "<!doctype html",
+    "<html",
+    "abovedomains.com/javascript/forsale",
+    "just a moment...",
+    "cf-browser-verification",
+    "enable javascript and cookies to continue",
+)
+
+_thread_local = threading.local()
+_github_code_search_blocked = False
+
+
+def get_session() -> requests.Session:
+    """线程局部复用 HTTP Session，提升测活速度并保持连接池。"""
+    session = getattr(_thread_local, "session", None)
+    if session is None:
+        session = requests.Session()
+        session.headers.update({"User-Agent": USER_AGENT, "Accept": "*/*"})
+        _thread_local.session = session
+    return session
+
+
+def unwrap_proxy_url(api: str) -> str:
+    """若 URL 是常见 CORS 中转代理（如 https://relay/?url=https://...），解包为真实源站。"""
+    parsed = urlparse(api)
+    qs = parse_qs(parsed.query)
+    for key in ("url", "target", "api"):
+        if key in qs and qs[key]:
+            inner = unquote(qs[key][0]).strip()
+            if inner.startswith(("http://", "https://")) and inner != api:
+                return inner
+    return api
 
 
 def normalize_api(api: str) -> str:
     api = (api or "").strip()
     if not api:
         return ""
-    # 保留原始协议（http/https），只统一尾部斜杠
-    api = re.sub(r"/+$", "", api)
-    return api
+    api = unwrap_proxy_url(api)
+    if not api.startswith(("http://", "https://")):
+        return ""
+    parsed = urlparse(api)
+    if not parsed.netloc:
+        return ""
+    # 折叠多余斜杠（如 //api.php/provide/vod）并去掉尾部斜杠
+    clean_path = re.sub(r"/{2,}", "/", parsed.path).rstrip("/")
+    scheme = parsed.scheme.lower()
+    netloc = parsed.netloc.lower()
+    return urlunparse((scheme, netloc, clean_path, parsed.params, parsed.query, ""))
+
+
+def canonical_api_key(api: str) -> str:
+    """用于去重的规范键：忽略协议、www 前缀和末尾 /at/json|/at/xml|/at/xmlsea。"""
+    parsed = urlparse(api)
+    host = parsed.netloc.lower()
+    if host.startswith("www."):
+        host = host[4:]
+    path = re.sub(r"/at/(?:json|xmlsea|xml)$", "", parsed.path, flags=re.I).rstrip("/")
+    return f"{host}{path}"
+
+
+def _api_priority(api: str) -> tuple[int, int]:
+    """同源多变体优先级：(https 优先, 非 xml 优先)。"""
+    parsed = urlparse(api)
+    https_score = 1 if parsed.scheme == "https" else 0
+    path_lower = parsed.path.lower()
+    fmt_score = 0 if path_lower.endswith(("/at/xml", "/at/xmlsea")) else (1 if path_lower.endswith("/at/json") else 2)
+    return (https_score, fmt_score)
+
+
+def normalize_detail(detail: str) -> str:
+    detail = (detail or "").strip()
+    if not detail:
+        return ""
+    if detail.startswith(("http://", "https://")):
+        return detail.rstrip("/")
+    # 兼容上游只填域名（如 dbzy.tv）的情况
+    if re.match(r"^[a-z0-9.-]+\.[a-z]{2,}$", detail, re.I):
+        return f"https://{detail}"
+    return detail
 
 
 def source_key(api: str, fallback: str, used: set[str]) -> str:
@@ -163,57 +239,84 @@ def iter_items(data: Any):
                 yield item
 
 
-def normalize_item(item: dict[str, Any]) -> dict[str, Any] | None:
-    api = normalize_api(str(item.get("api") or item.get("url") or ""))
-    if not api.startswith("http"):
+def normalize_item(item: dict[str, Any], from_manual: bool = False) -> dict[str, Any] | None:
+    raw_api = str(item.get("api") or item.get("url") or "")
+    api = normalize_api(raw_api)
+    if not api:
         return None
-    name = str(item.get("name") or item.get("title") or item.get("id") or urlparse(api).netloc or "Unknown").strip()
-    detail = str(item.get("detail") or item.get("home") or "").strip()
-    normalized = {
+    name = str(
+        item.get("name") or item.get("title") or item.get("id") or urlparse(api).netloc or "Unknown"
+    ).strip()
+    detail = normalize_detail(str(item.get("detail") or item.get("home") or ""))
+    normalized: dict[str, Any] = {
         "name": name,
         "api": api,
         "detail": detail,
     }
+    if from_manual and "is_adult" in item:
+        normalized["_manual_adult"] = bool(item.get("is_adult"))
     normalized["is_adult"] = is_adult_source({**item, **normalized})
     return normalized
 
 
-def merge_source(pool: OrderedDict[str, dict[str, Any]], item: dict[str, Any]) -> bool:
-    normalized = normalize_item(item)
+def _pick_better_name(old_name: str, new_name: str) -> str:
+    if not new_name:
+        return old_name
+    if not old_name or old_name.startswith(("🎬", "发现源-")):
+        return new_name
+    if new_name.startswith(("TV-", "AV-")) and not old_name.startswith(("TV-", "AV-")):
+        return new_name
+    return old_name
+
+
+def _matches_adult_api(item: dict[str, Any]) -> bool:
+    text = f"{item.get('api', '')} {item.get('detail', '')}".lower()
+    if any(h.lower() in text for h in ADULT_HINTS):
+        return True
+    return bool(ADULT_HINTS_RE.search(text))
+
+
+def _merge_adult_flag(old: dict[str, Any], incoming: dict[str, Any]) -> bool:
+    # 若 API/域名本身命中 ADULT_HINTS（如 ckzy、lajiaozy、11bat、dadiapi.com/feifei），始终视为成人源
+    if _matches_adult_api(old) or _matches_adult_api(incoming):
+        return True
+    # 若本地 manual_sources.json 明确标注了 is_adult=false 且 API 未命中关键词，
+    # 避免被嘈杂第三方源的 emoji/命名污染（如红牛、金鹰、豪华、快车）
+    if old.get("_manual_adult") is False:
+        return False
+    if incoming.get("_manual_adult") is False:
+        old["_manual_adult"] = False
+        return False
+    return bool(old.get("is_adult")) or bool(incoming.get("is_adult"))
+
+
+def merge_source(pool: OrderedDict[str, dict[str, Any]], item: dict[str, Any], from_manual: bool = False) -> bool:
+    normalized = normalize_item(item, from_manual=from_manual)
     if not normalized:
         return False
     api = normalized["api"]
-    old = pool.get(api)
+    canon = canonical_api_key(api)
+    old = pool.get(canon)
     if not old:
-        # 检查是否存在同域名的 http/https 版本，优先保留 https
-        parsed = urlparse(api)
-        alt_proto = "https" if parsed.scheme == "http" else "http"
-        alt_api = api.replace(f"{parsed.scheme}://", f"{alt_proto}://", 1)
-        alt_old = pool.get(alt_api)
-        if alt_old:
-            # 如果新源是 https 而旧源是 http，用 https 替换 http
-            if parsed.scheme == "https":
-                del pool[alt_api]
-                pool[api] = normalized
-                return True
-            # 否则保留已有的（https 优先），只合并元数据
-            alt_old["is_adult"] = bool(alt_old.get("is_adult")) or bool(normalized.get("is_adult"))
-            if (not alt_old.get("detail")) and normalized.get("detail"):
-                alt_old["detail"] = normalized["detail"]
-            return False
-        pool[api] = normalized
+        pool[canon] = normalized
         return True
 
-    # 保留更明确的成人标记、更长/更干净的名称和 detail。
-    old["is_adult"] = bool(old.get("is_adult")) or bool(normalized.get("is_adult"))
+    # 选择更优的 URL（https > http、默认/json > xml）
+    if _api_priority(api) > _api_priority(old["api"]):
+        chosen = dict(normalized)
+        chosen["is_adult"] = _merge_adult_flag(old, normalized)
+        if "_manual_adult" in old and "_manual_adult" not in chosen:
+            chosen["_manual_adult"] = old["_manual_adult"]
+        if not chosen.get("detail") and old.get("detail"):
+            chosen["detail"] = old["detail"]
+        chosen["name"] = _pick_better_name(chosen.get("name", ""), old.get("name", ""))
+        pool[canon] = chosen
+        return False
+
+    old["is_adult"] = _merge_adult_flag(old, normalized)
     if (not old.get("detail")) and normalized.get("detail"):
         old["detail"] = normalized["detail"]
-    if normalized.get("name") and (
-        not old.get("name")
-        or old["name"].startswith("🎬")
-        or (normalized["name"].startswith(("TV-", "AV-")) and not old["name"].startswith(("TV-", "AV-")))
-    ):
-        old["name"] = normalized["name"]
+    old["name"] = _pick_better_name(old.get("name", ""), normalized.get("name", ""))
     return False
 
 
@@ -221,41 +324,42 @@ def load_json_file(path: Path) -> Any | None:
     if not path.exists():
         return None
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8-sig"))
     except Exception as exc:
         print(f"   ❌ 读取失败 {path.name}: {exc}")
         return None
 
 
-def fetch_url_text(url: str) -> str | None:
+def fetch_url_text(url: str, quiet_404: bool = False) -> str | None:
     try:
-        resp = requests.get(url, timeout=REQUEST_TIMEOUT, headers={"User-Agent": USER_AGENT})
+        resp = get_session().get(url, timeout=REQUEST_TIMEOUT)
         if resp.status_code == 200 and resp.text.strip():
             return resp.text
-        print(f"   ⚠️ {url}: HTTP {resp.status_code}")
+        if not (quiet_404 and resp.status_code == 404):
+            print(f"   ⚠️ {url}: HTTP {resp.status_code}")
     except Exception as exc:
         print(f"   ❌ {url}: {exc}")
     return None
 
 
-def fetch_json_url(url: str) -> Any | None:
-    text = fetch_url_text(url)
-    if not text:
-        return None
-    try:
-        return json.loads(text)
-    except Exception:
-        return None
+def fetch_repo_file(repo: str, filename: str) -> str | None:
+    """自动兼容 main / master 分支。"""
+    for idx, branch in enumerate(("main", "master")):
+        url = f"https://raw.githubusercontent.com/{repo}/{branch}/{filename}"
+        text = fetch_url_text(url, quiet_404=(idx == 0))
+        if text:
+            return text
+    return None
 
 
 def extract_sources_from_text(text: str, default_name: str = "发现源") -> list[dict[str, Any]]:
     """从 txt/js/md/html 等公开配置文本里抓采集 API URL。"""
     found: OrderedDict[str, dict[str, Any]] = OrderedDict()
     for m in API_URL_RE.finditer(text or ""):
-        api = normalize_api(m.group(0).rstrip("/\\\"'，,。;；"))
+        raw_api = m.group(0).rstrip("/\\\"'，,。;；")
+        api = normalize_api(raw_api)
         if not api:
             continue
-        # 尝试从 URL 所在行推断名称，推断不到就用域名。
         line_start = text.rfind("\n", 0, m.start()) + 1
         line_end = text.find("\n", m.end())
         if line_end == -1:
@@ -263,10 +367,15 @@ def extract_sources_from_text(text: str, default_name: str = "发现源") -> lis
         line = text[line_start:line_end]
         name_match = re.search(r"[\"'“”]?name[\"'“”]?\s*[:=]\s*[\"'“”]([^\"'“”]{1,40})", line, re.I)
         name = name_match.group(1).strip() if name_match else default_name
+        parsed = urlparse(api)
         if name == default_name:
-            host = urlparse(api).netloc.replace("www.", "")
+            host = parsed.netloc.replace("www.", "")
             name = f"发现源-{host}"
-        found[api] = {"name": name, "api": api, "detail": f"https://{urlparse(api).netloc}"}
+        found[api] = {
+            "name": name,
+            "api": api,
+            "detail": f"{parsed.scheme}://{parsed.netloc}",
+        }
     return list(found.values())
 
 
@@ -280,27 +389,47 @@ def github_token() -> str | None:
         return None
 
 
-def github_api(path: str, params: dict[str, Any] | None = None) -> Any | None:
+def github_api(path: str, params: dict[str, Any] | None = None) -> tuple[Any | None, int | None]:
     token = github_token()
     headers = {"Accept": "application/vnd.github+json", "User-Agent": USER_AGENT}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     url = f"https://api.github.com/{path.lstrip('/')}"
     try:
-        resp = requests.get(url, params=params, headers=headers, timeout=REQUEST_TIMEOUT)
+        resp = get_session().get(url, params=params, headers=headers, timeout=REQUEST_TIMEOUT)
         if resp.status_code == 200:
-            return resp.json()
-        print(f"   ⚠️ GitHub {path}: HTTP {resp.status_code}")
+            return resp.json(), 200
+        retry_after = resp.headers.get("Retry-After")
+        remaining = resp.headers.get("X-RateLimit-Remaining")
+        extra = ""
+        if retry_after:
+            extra += f" retry-after={retry_after}s"
+        if remaining is not None:
+            extra += f" remaining={remaining}"
+        print(f"   ⚠️ GitHub {path}: HTTP {resp.status_code}{extra}")
+        return None, resp.status_code
     except Exception as exc:
         print(f"   ❌ GitHub {path}: {exc}")
-    return None
+        return None, None
 
 
 def github_search_files() -> list[tuple[str, str, str]]:
-    """搜索公开 GitHub 代码，返回 (repo, path, html_url)。只读公开内容。"""
+    """搜索公开 GitHub 代码，遇到 429/403 限流立即停止避免无谓空刷。"""
+    global _github_code_search_blocked
+    if not GITHUB_ENABLE_CODE_SEARCH or _github_code_search_blocked:
+        print("   ℹ️ 已跳过 GitHub search/code")
+        return []
+
     files: OrderedDict[tuple[str, str], str] = OrderedDict()
+    rate_limit_hits = 0
     for query in GITHUB_CODE_QUERIES:
-        data = github_api("search/code", {"q": query, "per_page": GITHUB_SEARCH_PER_PAGE})
+        data, status = github_api("search/code", {"q": query, "per_page": GITHUB_SEARCH_PER_PAGE})
+        if status in {403, 429}:
+            rate_limit_hits += 1
+            if rate_limit_hits >= 1:
+                _github_code_search_blocked = True
+                print("   ℹ️ GitHub search/code 触发限流（常见于 Actions GITHUB_TOKEN），本轮提前停止搜索并依赖维护源库")
+                break
         for item in (data or {}).get("items", []):
             repo = item.get("repository", {}).get("full_name")
             path = item.get("path")
@@ -309,13 +438,13 @@ def github_search_files() -> list[tuple[str, str, str]]:
                 files[(repo, path)] = url
                 if len(files) >= GITHUB_SEARCH_MAX_ITEMS:
                     return [(r, p, u) for (r, p), u in files.items()]
-        time.sleep(1.0)
+        time.sleep(2.5)
     return [(r, p, u) for (r, p), u in files.items()]
 
 
 def fetch_github_file(repo: str, path: str) -> str | None:
-    data = github_api(f"repos/{repo}/contents/{path}")
-    if not isinstance(data, dict):
+    data, status = github_api(f"repos/{repo}/contents/{path}")
+    if status in {403, 429} or not isinstance(data, dict):
         return None
     download_url = data.get("download_url")
     if download_url:
@@ -331,24 +460,25 @@ def collect_sources() -> list[dict[str, Any]]:
     local_count = 0
     if local:
         for item in iter_items(local):
-            local_count += int(merge_source(pool, item))
+            local_count += int(merge_source(pool, item, from_manual=True))
     print(f"   ✅ manual_sources.json: +{local_count} 个源")
 
     print("\n📥 步骤2: 合并远程源库...")
     for repo, filename in SOURCE_REPOS:
-        url = f"https://raw.githubusercontent.com/{repo}/main/{filename}"
         before = len(pool)
-        text = fetch_url_text(url)
+        text = fetch_repo_file(repo, filename)
         if text:
             try:
-                data = json.loads(text)
+                data = json.loads(text.lstrip("\ufeff"))
                 for item in iter_items(data):
                     merge_source(pool, item)
             except Exception:
                 for item in extract_sources_from_text(text, default_name=f"发现源-{repo}"):
                     merge_source(pool, item)
-        print(f"   ✅ {repo}/{filename}: +{len(pool) - before} 个新源")
-        time.sleep(0.3)
+            print(f"   ✅ {repo}/{filename}: +{len(pool) - before} 个新源")
+        else:
+            print(f"   ⚠️ {repo}/{filename}: 未获取到内容")
+        time.sleep(0.25)
 
     print("\n🔎 步骤3: 搜索 GitHub 公开配置...")
     files = github_search_files()
@@ -359,7 +489,7 @@ def collect_sources() -> list[dict[str, Any]]:
         text = fetch_github_file(repo, path)
         if text:
             try:
-                data = json.loads(text)
+                data = json.loads(text.lstrip("\ufeff"))
                 for item in iter_items(data):
                     merge_source(pool, item)
             except Exception:
@@ -375,29 +505,40 @@ def collect_sources() -> list[dict[str, Any]]:
     return list(pool.values())
 
 
-def request_api(api_url: str, params: dict[str, str]) -> requests.Response:
+def request_api(api_url: str, params: dict[str, str], timeout: int = REQUEST_TIMEOUT) -> requests.Response:
     sep = "&" if "?" in api_url else "?"
-    query = "&".join(f"{k}={v}" for k, v in params.items())
-    return requests.get(f"{api_url}{sep}{query}", timeout=REQUEST_TIMEOUT, headers={"User-Agent": USER_AGENT})
+    query = "&".join(f"{k}={quote(str(v), safe='')}" for k, v in params.items())
+    return get_session().get(f"{api_url}{sep}{query}", timeout=timeout)
 
 
 def is_obvious_junk(item: dict[str, Any]) -> bool:
     text = f"{item.get('name', '')} {item.get('api', '')} {item.get('detail', '')}".lower()
-    junk = ("example.com", "your-api.com", "old-proxy.com", "adult.example.com", "测试", "示例")
-    return any(x in text for x in junk)
+    junk = (
+        "example.com", "your-api.com", "old-proxy.com", "adult.example.com",
+        "测试", "示例", "cors-api", "corsapi", "localhost", "127.0.0.1",
+    )
+    if any(x in text for x in junk):
+        return True
+    host = urlparse(item.get("api", "")).hostname or ""
+    if re.match(r"^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)", host):
+        return True
+    return False
 
 
 def classify_payload(text: str) -> tuple[str, str]:
-    if not text:
+    cleaned = (text or "").lstrip("\ufeff").strip()
+    if not cleaned:
         return "failed", "empty"
-    lower = text[:2000].lower()
-    if any(x in lower for x in ("404 not found", "502 bad gateway", "access denied")):
-        return "failed", "error-page"
-    if len(text) < 20:
+    if len(cleaned) < 20:
         return "failed", "too-short"
 
+    lower = cleaned[:2000].lower()
+    if any(x in lower for x in ("404 not found", "502 bad gateway", "access denied")):
+        return "failed", "error-page"
+
+    # 先尝试 JSON / XML 结构化解析
     try:
-        data = json.loads(text)
+        data = json.loads(cleaned)
         if isinstance(data, dict):
             if any(isinstance(data.get(k), list) and data[k] for k in ("list", "data", "class", "videos")):
                 return "available", "structured-json"
@@ -405,85 +546,130 @@ def classify_payload(text: str) -> tuple[str, str]:
                 return "maybe", "json-api-shape"
         elif isinstance(data, list) and data:
             return "available", "json-list"
+        return "failed", "json-unrecognized"
     except Exception:
-        # XML/MacCMS 老接口经常不是 JSON。
-        if any(tag in lower for tag in ("<rss", "<list", "<video", "vod_name", "vod_id", "type_name")):
-            return "available", "xml-api"
-        if any(tag in lower for tag in ("provide/vod", "api.php", "maccms", "采集")):
-            return "maybe", "api-text"
+        pass
 
-    if len(text) >= 300 and "html" not in lower[:300]:
+    # XML / MacCMS 老接口
+    if any(tag in lower for tag in ("<rss", "<list ", "<list>", "<video>", "vod_name", "vod_id")):
+        return "available", "xml-api"
+
+    # 排除 HTML 伪装页、停放页、CF 盾页（避免正文含 maccms/api.php 被误判为 api-text）
+    if any(marker in lower for marker in HTML_MARKERS):
+        return "failed", "html-page"
+
+    if any(tag in lower for tag in ("provide/vod", "api.php", "maccms", "采集")):
+        return "maybe", "api-text"
+    if len(cleaned) >= 300:
         return "maybe", "non-empty"
     return "failed", "unrecognized"
 
 
-def test_api(item: dict[str, Any]) -> tuple[dict[str, Any], str, str]:
+def test_api(item: dict[str, Any]) -> tuple[dict[str, Any], str, str, int]:
     if is_obvious_junk(item):
-        return item, "failed", "obvious-junk"
+        return item, "failed", "obvious-junk", 0
 
     api = item["api"]
-    # conservative: 只测1次，失败即扔；balanced/loose: 3次全面探测
     if STRICTNESS == "conservative":
-        attempts = [{"ac": "list"}]
+        attempts = [{"ac": "list"}, {"ac": "videolist", "pg": "1"}]
     else:
         attempts = [
             {"ac": "list"},
+            {"ac": "videolist", "pg": "1"},
             {"ac": "videolist", "wd": TEST_KEYWORDS[0]},
-            {"ac": "detail", "wd": TEST_KEYWORDS[1]},
         ]
     errors = []
     saw_http_200 = False
     saw_cloudflare = False
-    for params in attempts:
+    latency_ms = 0
+
+    for idx, params in enumerate(attempts):
+        started = time.monotonic()
         try:
             resp = request_api(api, params)
+            elapsed = int((time.monotonic() - started) * 1000)
             saw_http_200 = saw_http_200 or resp.status_code == 200
             if resp.status_code in {403, 429, 500, 520, 521, 522, 523, 524, 525}:
                 saw_cloudflare = True
             if resp.status_code == 200:
                 status, reason = classify_payload(resp.text)
                 if status == "available":
-                    return item, "available", reason
-                if status == "maybe":
-                    errors.append(reason)
-                    continue
+                    latency_ms = elapsed
+                    return item, "available", reason, latency_ms
+                errors.append(reason)
+                # 确定是 HTML 伪装页/停放页时直接淘汰，不再浪费第 2 次请求
+                if reason == "html-page":
+                    break
+                continue
             errors.append(f"HTTP {resp.status_code}/{len(resp.text)}")
+            # 保守模式下，首次遇到明确断连/404/403 直接跳过，保持高速
+            if STRICTNESS == "conservative" and idx == 0 and resp.status_code in {403, 404, 410, 429, 502, 521, 522, 523, 526}:
+                break
         except Exception as exc:
-            errors.append(type(exc).__name__)
+            err_name = type(exc).__name__
+            errors.append(err_name)
+            if STRICTNESS == "conservative" and idx == 0 and err_name in {
+                "ConnectionError", "ConnectTimeout", "ReadTimeout", "SSLError", "InvalidURL", "MissingSchema"
+            }:
+                break
 
     joined = ";".join(errors[-3:])
     if STRICTNESS == "loose" and not is_obvious_junk(item):
         if saw_http_200 or not any(e in joined for e in ("InvalidURL", "MissingSchema")):
-            return item, "maybe", joined or "loose-keep"
+            return item, "maybe", joined or "loose-keep", latency_ms
     if STRICTNESS == "balanced":
         if saw_http_200 or saw_cloudflare or any(e in joined for e in ("ReadTimeout", "ConnectTimeout", "SSLError")):
-            return item, "maybe", joined or "balanced-keep"
-    return item, "failed", joined
+            return item, "maybe", joined or "balanced-keep", latency_ms
+    return item, "failed", joined, latency_ms
 
 
-def test_m3u8(item: dict[str, Any], keywords: list[str]) -> bool:
-    """测试源是否有 m3u8 集数。任一关键词命中即返回 True。"""
+def _payload_has_m3u8(text: str) -> bool:
+    """检查 JSON 或 XML 响应中是否包含有效的 m3u8 播放地址（扫描全部播放器线路）。"""
+    cleaned = (text or "").lstrip("\ufeff").strip()
+    if not cleaned:
+        return False
+    if ".m3u8" not in cleaned.lower():
+        return False
+
+    try:
+        data = json.loads(cleaned)
+    except Exception:
+        # XML/FeiFei 等非 JSON 接口若本身含 .m3u8 且非 HTML 页即视为支持
+        lower = cleaned[:500].lower()
+        return not any(marker in lower for marker in HTML_MARKERS)
+
+    if not isinstance(data, dict):
+        return False
+    vods = data.get("list") or data.get("data") or []
+    if not isinstance(vods, list):
+        return False
+    for vod in vods[:10]:
+        if not isinstance(vod, dict):
+            continue
+        play_url = str(vod.get("vod_play_url") or "")
+        if not play_url or ".m3u8" not in play_url.lower():
+            continue
+        for source_part in play_url.split("$$$"):
+            for ep in source_part.split("#")[:15]:
+                play_item = ep.rsplit("$", 1)[-1].strip().lower()
+                if ".m3u8" in play_item and play_item.startswith(("http://", "https://")):
+                    return True
+    return False
+
+
+def test_m3u8(item: dict[str, Any], fallback_keywords: list[str]) -> bool:
+    """优先用 videolist&pg=1 单请求测 m3u8；仅无结果时回退少量关键词。"""
     api = item.get("api", "")
-    for kw in keywords:
+    attempts = [{"ac": "videolist", "pg": "1"}] + [
+        {"ac": "videolist", "wd": kw} for kw in fallback_keywords
+    ]
+    for params in attempts:
         try:
-            from urllib.parse import quote
-            resp = requests.get(
-                f"{api}?ac=videolist&wd={quote(kw)}",
-                timeout=M3U8_TIMEOUT,
-                headers={"User-Agent": USER_AGENT},
-            )
+            resp = request_api(api, params, timeout=M3U8_TIMEOUT)
             if resp.status_code != 200:
                 continue
-            data = resp.json()
-            for vod in (data.get("list") or [])[:3]:
-                play_url = vod.get("vod_play_url") or ""
-                if not play_url:
-                    continue
-                for source_part in play_url.split("$$$")[:1]:
-                    for ep in source_part.split("#")[:10]:
-                        parts = ep.split("$")
-                        if len(parts) == 2 and ".m3u8" in parts[1]:
-                            return True
+            if _payload_has_m3u8(resp.text):
+                return True
         except Exception:
             continue
     return False
@@ -514,15 +700,17 @@ def base58_encode_utf8(text: str) -> str:
 
 
 def main() -> None:
+    started_all = time.monotonic()
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     print("=" * 50)
-    print(f"🎬 视频源爬虫 - {datetime.now().isoformat()}")
+    print(f"🎬 视频源爬虫 - {now}")
     print("=" * 50)
 
     all_sources = collect_sources()
     total_adult = sum(1 for s in all_sources if s.get("is_adult"))
     print(f"\n📊 去重后: {len(all_sources)} 个源，其中成人源 {total_adult} 个")
 
-    print("\n🧪 步骤4: 测试可用性...")
+    print(f"\n🧪 步骤4: 测试可用性 (strictness={STRICTNESS})...")
     available: list[dict[str, Any]] = []
     maybe: list[dict[str, Any]] = []
     failed: list[dict[str, Any]] = []
@@ -530,13 +718,15 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
         futures = {ex.submit(test_api, s): s for s in all_sources}
         for f in as_completed(futures):
-            item, status, reason = f.result()
+            item, status, reason, latency_ms = f.result()
             item = dict(item)
             item["status"] = status
             item["reason"] = reason
+            if latency_ms:
+                item["latency_ms"] = latency_ms
             if status == "available":
                 available.append(item)
-                print(f"   ✅ {item['name']}")
+                print(f"   ✅ {item['name']} ({latency_ms}ms)")
             elif status == "maybe":
                 maybe.append(item)
                 print(f"   🟡 {item['name']} ({reason})")
@@ -546,35 +736,69 @@ def main() -> None:
 
     included = available + maybe if STRICTNESS in {"balanced", "loose"} else available
 
-    # 稳定排序：普通源在前，成人源在后；各组按名称。
-    included.sort(key=lambda x: (bool(x.get("is_adult")), x.get("status", ""), x.get("name", "")))
+    # ========== 步骤5: 测试 m3u8 可用性（在生成最终 key 前完成，便于按质量与速度排序） ==========
+    print("\n🧪 步骤5: 测试 m3u8 可用性（优先 videolist&pg=1）...")
+    normal_included = [x for x in included if not x.get("is_adult")]
+    adult_included = [x for x in included if x.get("is_adult")]
+
+    def run_m3u8_batch(items: list[dict[str, Any]], keywords: list[str], label: str) -> int:
+        passed = 0
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+            futures = {ex.submit(test_m3u8, s, keywords): s for s in items}
+            for f in as_completed(futures):
+                s = futures[f]
+                try:
+                    ok = bool(f.result())
+                except Exception:
+                    ok = False
+                s["m3u8_tested"] = ok
+                if ok:
+                    passed += 1
+                    print(f"   ✅ m3u8 [{label}] {s['name']}")
+        print(f"   {label} m3u8 通过: {passed}/{len(items)}")
+        return passed
+
+    normal_m3u8_count = run_m3u8_batch(normal_included, M3U8_NORMAL_FALLBACK_KEYWORDS, "普通源")
+    adult_m3u8_count = run_m3u8_batch(adult_included, M3U8_ADULT_FALLBACK_KEYWORDS, "成人源")
+
+    # 稳定排序：普通源在前，成人源在后；实测可用优先、m3u8 通过优先、HTTPS 优先、响应越快越靠前。
+    included.sort(
+        key=lambda x: (
+            bool(x.get("is_adult")),
+            0 if x.get("status") == "available" else 1,
+            0 if x.get("m3u8_tested") else 1,
+            0 if str(x.get("api", "")).startswith("https://") else 1,
+            int(x.get("latency_ms", 99999)),
+            x.get("name", ""),
+        )
+    )
 
     used_keys: set[str] = set()
-    api_site = OrderedDict()
+    api_site: OrderedDict[str, dict[str, Any]] = OrderedDict()
     for item in included:
         key = source_key(item["api"], item.get("name", "api"), used_keys)
-        api_site[key] = {
+        entry: dict[str, Any] = {
             "name": item.get("name", "Unknown"),
             "api": item["api"],
             "detail": item.get("detail", ""),
             "is_adult": bool(item.get("is_adult")),
             "status": item.get("status", "available"),
         }
+        if item.get("latency_ms"):
+            entry["latency_ms"] = int(item["latency_ms"])
+        if item.get("m3u8_tested"):
+            entry["m3u8_tested"] = True
         if item.get("status") == "maybe":
-            api_site[key]["reason"] = item.get("reason", "maybe")
+            entry["reason"] = item.get("reason", "maybe")
+        api_site[key] = entry
 
-    now = datetime.now().isoformat()
+    normal_api_site = OrderedDict((k, v) for k, v in api_site.items() if not v.get("is_adult"))
+    adult_api_site = OrderedDict((k, v) for k, v in api_site.items() if v.get("is_adult"))
+    m3u8_api_site = OrderedDict((k, v) for k, v in api_site.items() if v.get("m3u8_tested"))
+    m3u8_normal_api_site = OrderedDict((k, v) for k, v in normal_api_site.items() if v.get("m3u8_tested"))
+    m3u8_adult_api_site = OrderedDict((k, v) for k, v in adult_api_site.items() if v.get("m3u8_tested"))
 
-    # 拆分普通源和成人源
-    normal_api_site = OrderedDict()
-    adult_api_site = OrderedDict()
-    for key, item in api_site.items():
-        if item.get("is_adult"):
-            adult_api_site[key] = item
-        else:
-            normal_api_site[key] = item
-
-    def build_result(api_site_dict, total_adult, total_normal):
+    def build_result(api_site_dict, count_adult, count_normal):
         return OrderedDict([
             ("cache_time", CACHE_TIME),
             ("strictness", STRICTNESS),
@@ -584,14 +808,18 @@ def main() -> None:
             ("total_available", len(available)),
             ("total_maybe", len(maybe)),
             ("total_included", len(api_site_dict)),
-            ("total_adult", total_adult),
-            ("total_normal", total_normal),
+            ("total_adult", count_adult),
+            ("total_normal", count_normal),
         ])
 
     def build_compact(api_site_dict):
         compact = OrderedDict()
         for key, item in api_site_dict.items():
-            compact[key] = {"name": item["name"], "api": item["api"], "detail": item.get("detail", "")}
+            compact[key] = {
+                "name": item["name"],
+                "api": item["api"],
+                "detail": item.get("detail", ""),
+            }
             if item.get("is_adult") is True:
                 compact[key]["is_adult"] = True
         return compact
@@ -600,125 +828,79 @@ def main() -> None:
         (ROOT / path).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     def write_compact(path, compact_dict):
-        text = json.dumps(OrderedDict([
-            ("cache_time", CACHE_TIME),
-            ("api_site", compact_dict),
-            ("update_date", now),
-            ("total_sources", len(compact_dict)),
-        ]), ensure_ascii=False, separators=(",", ":"))
+        text = json.dumps(
+            OrderedDict([
+                ("cache_time", CACHE_TIME),
+                ("api_site", compact_dict),
+                ("update_date", now),
+                ("total_sources", len(compact_dict)),
+            ]),
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
         (ROOT / path).write_text(text + "\n", encoding="utf-8")
 
     def write_base58(path, compact_dict):
         text = json.dumps(compact_dict, ensure_ascii=False, separators=(",", ":"))
         (ROOT / path).write_text(base58_encode_utf8(text) + "\n", encoding="utf-8")
 
-    # ========== 步骤5: m3u8 集成源 ==========
-    print("\n🧪 步骤5: 测试 m3u8 可用性（整合源）...")
-    m3u8_api_site = OrderedDict()
+    def write_bundle(prefix: str, site_dict, count_adult: int, count_normal: int, extra: dict[str, Any] | None = None):
+        result = build_result(site_dict, count_adult, count_normal)
+        if extra:
+            result.update(extra)
+        compact = build_compact(site_dict)
+        write_json(f"{prefix}.json", result)
+        write_compact(f"{prefix}.compact.json", compact)
+        write_base58(f"{prefix}.base58.txt", compact)
 
-    # 测试普通源（多关键词，任一命中即保留）
-    print(f"   普通源: {len(normal_api_site)} 个，关键词: {M3U8_NORMAL_KEYWORDS}")
-    normal_m3u8_count = 0
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        futures = {}
-        for key, item in normal_api_site.items():
-            futures[ex.submit(test_m3u8, item, M3U8_NORMAL_KEYWORDS)] = key
-        for f in as_completed(futures):
-            key = futures[f]
-            try:
-                if f.result():
-                    m3u8_api_site[key] = normal_api_site[key]
-                    normal_m3u8_count += 1
-                    print(f"   ✅ m3u8 {normal_api_site[key]['name']}")
-            except Exception:
-                pass
-    print(f"   普通源 m3u8 通过: {normal_m3u8_count}/{len(normal_api_site)}")
-
-    # 测试成人源（成人关键词）
-    print(f"   成人源: {len(adult_api_site)} 个，关键词: {M3U8_ADULT_KEYWORDS}")
-    adult_m3u8_count = 0
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        futures = {}
-        for key, item in adult_api_site.items():
-            futures[ex.submit(test_m3u8, item, M3U8_ADULT_KEYWORDS)] = key
-        for f in as_completed(futures):
-            key = futures[f]
-            try:
-                if f.result():
-                    m3u8_api_site[key] = adult_api_site[key]
-                    adult_m3u8_count += 1
-                    print(f"   ✅ m3u8 {adult_api_site[key]['name']}")
-            except Exception:
-                pass
-    print(f"   成人源 m3u8 通过: {adult_m3u8_count}/{len(adult_api_site)}")
-
-    # 标记 m3u8 测试通过的源
-    for key in m3u8_api_site:
-        if key in api_site:
-            api_site[key]["m3u8_tested"] = True
-
-    # ========== 输出文件 ==========
-    # 1. 合并所有源（普通+成人+m3u8 标记）
-    all_compact = build_compact(api_site)
-    all_result = build_result(api_site, len(adult_api_site), len(normal_api_site))
-    all_result["m3u8_total"] = len(m3u8_api_site)
-    all_result["m3u8_normal"] = normal_m3u8_count
-    all_result["m3u8_adult"] = adult_m3u8_count
-    write_json("sources.json", all_result)
-    write_compact("sources.compact.json", all_compact)
-    write_base58("sources.base58.txt", all_compact)
-
-    # 2. 普通源（独立文件）
-    normal_compact = build_compact(normal_api_site)
-    write_json("sources.normal.json", build_result(normal_api_site, 0, len(normal_api_site)))
-    write_compact("sources.normal.compact.json", normal_compact)
-    write_base58("sources.normal.base58.txt", normal_compact)
-
-    # 3. 成人源（独立文件）
-    adult_compact = build_compact(adult_api_site)
-    write_json("sources.adult.json", build_result(adult_api_site, len(adult_api_site), 0))
-    write_compact("sources.adult.compact.json", adult_compact)
-    write_base58("sources.adult.base58.txt", adult_compact)
-
-    # 4. m3u8 源（独立文件）
-    m3u8_result = build_result(m3u8_api_site, adult_m3u8_count, normal_m3u8_count)
-    write_json("sources.m3u8.json", m3u8_result)
-    m3u8_compact = build_compact(m3u8_api_site)
-    write_compact("sources.m3u8.compact.json", m3u8_compact)
-    write_base58("sources.m3u8.base58.txt", m3u8_compact)
+    # ========== 输出全部订阅包 ==========
+    write_bundle(
+        "sources",
+        api_site,
+        len(adult_api_site),
+        len(normal_api_site),
+        extra={
+            "m3u8_total": len(m3u8_api_site),
+            "m3u8_normal": normal_m3u8_count,
+            "m3u8_adult": adult_m3u8_count,
+        },
+    )
+    write_bundle("sources.normal", normal_api_site, 0, len(normal_api_site))
+    write_bundle("sources.adult", adult_api_site, len(adult_api_site), 0)
+    write_bundle("sources.m3u8", m3u8_api_site, adult_m3u8_count, normal_m3u8_count)
+    write_bundle("sources.m3u8.normal", m3u8_normal_api_site, 0, len(m3u8_normal_api_site))
+    write_bundle("sources.m3u8.adult", m3u8_adult_api_site, len(m3u8_adult_api_site), 0)
 
     (ROOT / "maybe_sources.json").write_text(json.dumps(maybe, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (ROOT / "failed_sources.json").write_text(json.dumps(failed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    elapsed_all = time.monotonic() - started_all
     rate = len(included) / max(len(all_sources), 1) * 100
-    adult_available = len(adult_api_site)
-    normal_available = len(normal_api_site)
-    m3u8_total = len(m3u8_api_site)
     stats = (
         "# 视频源统计\n\n"
         f"- 更新时间: {now}\n"
+        f"- 耗时: {elapsed_all:.1f}s\n"
         f"- 测活模式: {STRICTNESS}\n"
         f"- 候选源数: {len(all_sources)}\n"
         f"- 实测可用: {len(available)}\n"
         f"- 疑似可用/慢源: {len(maybe)}\n"
-        f"- 输出源数: {len(included)}（合并在一个文件）\n"
-        f"- 普通输出源: {normal_available}\n"
-        f"- 成人输出源: {adult_available}\n"
-        f"- m3u8整合源: {m3u8_total} (普通{normal_m3u8_count}+成人{adult_m3u8_count})\n"
+        f"- 输出源数: {len(included)}（合并在一个文件 `sources.json`，含成人源）\n"
+        f"- 普通输出源: {len(normal_api_site)}（`sources.normal.json`）\n"
+        f"- 成人输出源: {len(adult_api_site)}（`sources.adult.json`）\n"
+        f"- m3u8整合源: {len(m3u8_api_site)}（普通 {len(m3u8_normal_api_site)} + 成人 {len(m3u8_adult_api_site)}）\n"
+        f"- 纯净 m3u8 普通源: {len(m3u8_normal_api_site)}（`sources.m3u8.normal.json`，推荐 VPSMoonTV 订阅）\n"
         f"- 明确失效/垃圾: {len(failed)}\n"
         f"- 输出率: {rate:.1f}%\n"
     )
     (ROOT / "STATS.md").write_text(stats, encoding="utf-8")
 
     print("\n" + "=" * 50)
-    print("✅ 完成!")
+    print(f"✅ 完成! 用时 {elapsed_all:.1f}s")
     print(f"📊 候选: {len(all_sources)}")
     print(f"✅ 实测可用: {len(available)}")
     print(f"🟡 疑似可用: {len(maybe)}")
-    print(f"📦 输出: {len(included)}")
-    print(f"   普通源: {normal_available}")
-    print(f"   成人源: {adult_available}")
-    print(f"   m3u8整合: {m3u8_total}")
+    print(f"📦 输出: {len(included)} (普通 {len(normal_api_site)} / 成人 {len(adult_api_site)})")
+    print(f"🎞️ m3u8: {len(m3u8_api_site)} (普通 {len(m3u8_normal_api_site)} / 成人 {len(m3u8_adult_api_site)})")
     print("=" * 50)
 
 
