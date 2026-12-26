@@ -57,6 +57,7 @@ REQUIRE_JSON_SEARCH = os.environ.get("REQUIRE_JSON_SEARCH", "true").lower() in {
 TEST_KEYWORDS = ("热门", "电影")
 SEARCH_TEST_NORMAL_KW = "电影"
 SEARCH_TEST_ADULT_KW = "麻豆"
+SEARCH_NONSENSE_KW = "zzqx998877nofound"
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -777,6 +778,58 @@ def _is_valid_search_json(text: str) -> tuple[bool, bool, str]:
     return False, False, "json-unrecognized"
 
 
+def _ignores_search_keyword(api: str, matched_text: str) -> bool:
+    """用不存在的随机词校验接口是否真正生效 wd= 搜索过滤（防止直接吐出全库列表）。"""
+    try:
+        resp_bad = request_api(api, {"ac": "videolist", "wd": SEARCH_NONSENSE_KW})
+        if resp_bad.status_code != 200:
+            return False
+        ok_bad, has_bad_items, _ = _is_valid_search_json(resp_bad.text)
+        if not ok_bad or not has_bad_items:
+            return False
+        data_bad = json.loads((resp_bad.text or "").lstrip("\ufeff").strip())
+        bad_list = (
+            data_bad.get("list") or data_bad.get("data")
+            if isinstance(data_bad, dict)
+            else data_bad
+        )
+        if not isinstance(bad_list, list) or len(bad_list) < 2:
+            return False
+        bad_total = 0
+        if isinstance(data_bad, dict):
+            try:
+                bad_total = int(data_bad.get("total") or 0)
+            except (TypeError, ValueError):
+                bad_total = 0
+        bad_names = [
+            str(x.get("vod_name") or "").strip()
+            for x in bad_list[:20]
+            if isinstance(x, dict)
+        ]
+        if bad_names and all(SEARCH_NONSENSE_KW not in n.lower() for n in bad_names):
+            if len(bad_list) >= 5 or bad_total >= 50:
+                return True
+            try:
+                data_ok = json.loads((matched_text or "").lstrip("\ufeff").strip())
+                ok_list = (
+                    data_ok.get("list") or data_ok.get("data")
+                    if isinstance(data_ok, dict)
+                    else data_ok
+                )
+                ok_names = {
+                    str(x.get("vod_name") or "").strip()
+                    for x in (ok_list or [])[:20]
+                    if isinstance(x, dict)
+                }
+                if ok_names and set(bad_names[:5]).issubset(ok_names):
+                    return True
+            except Exception:
+                pass
+    except Exception:
+        return False
+    return False
+
+
 def test_api(item: dict[str, Any]) -> tuple[dict[str, Any], str, str, int, bool]:
     """测活并返回 (item, status, reason, latency_ms, m3u8_hit_from_probe)。"""
     if is_obvious_junk(item):
@@ -807,6 +860,8 @@ def test_api(item: dict[str, Any]) -> tuple[dict[str, Any], str, str, int, bool]
                     return item, "failed", reason, elapsed, False
                 latency_ms = elapsed
                 if has_items:
+                    if _ignores_search_keyword(api, resp.text):
+                        return item, "failed", "search-ignored", latency_ms, False
                     m3u8_hit = _payload_has_m3u8(resp.text)
                     return item, "available", "json-search", latency_ms, m3u8_hit
                 # 搜索返回了合法 JSON 但 list 为空：补测 pg=1 确认不是空壳站
